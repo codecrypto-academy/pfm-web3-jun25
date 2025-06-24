@@ -1,0 +1,47 @@
+// src/lib/models.ts
+
+export interface Origen {
+  idProducer: string;
+  idFinca: string;
+  idParcela: string;
+}
+
+export interface Producer {
+  idProducer: string;
+  nombre: string;
+  direccion: string;
+  telefono: string;
+  email: string;
+  certificaciones: string[];
+  fechaRegistro: string;
+}
+
+export interface RawMaterial {
+  id: string;
+  nombre: string;
+  origen: Origen;
+  caracteristicas: string;
+  certificaciones?: string[];
+  propietarioMSP: string; // MSP ID del productor actual
+  fechaRegistro: string;
+  historialTransferencias: Transfer[];
+}
+
+export interface FinishedProduct {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  materiasPrimasIds: string[]; // IDs de las materias primas utilizadas
+  procesoTransformacion: string;
+  propietarioMSP: string; // MSP ID de la fábrica actual
+  fechaRegistro: string;
+  historialTransferencias: Transfer[];
+}
+
+export interface Transfer {
+  deMSP: string;
+  aMSP: string;
+  fecha: string;
+  estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA';
+  idActivo: string; // ID de la materia prima o producto
+}

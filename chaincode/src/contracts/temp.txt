@@ -1,0 +1,630 @@
+// src/lib/supplyChainContract.ts
+
+import { Context, Contract, Info, Returns, Transaction } from 'fabric-contract-api';
+import { ChaincodeStub, ClientIdentity } from 'fabric-shim';
+import { Agricultor, MateriaPrima, Origen, ProductoTerminado, Transferencia } from './models/models';
+
+const ADMIN_MSP = 'Org1MSP'; // Ejemplo: MSP ID para administradores
+const PRODUCTOR_MSP = 'Org1MSP'; // Ejemplo: MSP ID para productores
+const FABRICA_MSP = 'Org1MSP';   // Ejemplo: MSP ID para fábricas
+const MINORISTA_MSP = 'Org1MSP'; // Ejemplo: MSP ID para minoristas
+const CONSUMIDOR_MSP = 'Org1MSP'; // Ejemplo: MSP ID para consumidores
+
+@Info({ title: 'SupplyChainContract', description: 'Contrato inteligente para la gestión de la cadena de suministro' })
+export class SupplyChainContract extends Contract {
+
+    constructor() {
+        super('SupplyChainContract');
+    }
+
+    /**
+     * Inicializa el ledger. Se ejecuta una sola vez cuando se despliega el chaincode.
+     */
+    @Transaction()
+    public async InitLedger(ctx: Context): Promise<void> {
+        console.log('El ledger ha sido inicializado.');
+        // Puedes precargar algunos datos si es necesario para pruebas.
+    }
+
+    // --- Funciones para el Agricultor ---
+
+    /**
+     * Registra un nuevo agricultor en el sistema.
+     * Solo puede ser invocada por un Administrador.
+     * @param ctx El contexto de la transacción.
+     * @param idAgricultor El ID único del agricultor.
+     * @param nombre El nombre del agricultor.
+     * @param direccion La dirección del agricultor.
+     * @param telefono El teléfono del agricultor.
+     * @param email El email del agricultor.
+     * @param certificaciones Un JSON string de las certificaciones (opcional).
+     */
+    @Transaction()
+    public async registrarAgricultor(
+        ctx: Context,
+        idAgricultor: string,
+        nombre: string,
+        direccion: string, 
+        telefono: string,
+        email: string,
+        certificaciones?: string,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== ADMIN_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede registrar agricultores.`);
+        }
+
+        const agricultorJSON = await ctx.stub.getState(idAgricultor);
+        if (agricultorJSON && agricultorJSON.length > 0) {
+            throw new Error(`El agricultor con ID '${idAgricultor}' ya existe.`);
+        }
+
+        const nuevoAgricultor: Agricultor = {
+            idAgricultor,
+            nombre,
+            direccion,
+            telefono,
+            email,
+            certificaciones: certificaciones ? JSON.parse(certificaciones) : [],
+            fechaRegistro: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        };
+
+        await ctx.stub.putState(idAgricultor, Buffer.from(JSON.stringify(nuevoAgricultor)));
+        console.log(`Agricultor '${idAgricultor}' registrado por '${invokingMSP}'.`);
+    }
+
+    /**
+     * Consulta un agricultor existente.
+     * @param ctx El contexto de la transacción.
+     * @param idAgricultor El ID del agricultor a consultar.
+     */
+    @Transaction()
+    public async consultarAgricultor(ctx: Context, idAgricultor: string): Promise<string> {
+        const agricultorAsBytes = await ctx.stub.getState(idAgricultor);
+        if (!agricultorAsBytes || agricultorAsBytes.length === 0) {
+            throw new Error(`El agricultor con ID '${idAgricultor}' no existe.`);
+        }
+        return agricultorAsBytes.toString();
+    }
+
+    /**
+     * Actualiza la información de un agricultor existente.
+     * Solo puede ser invocada por un Administrador.
+     * @param ctx El contexto de la transacción.
+     * @param idAgricultor El ID del agricultor a actualizar.
+     * @param nombre El nuevo nombre del agricultor.
+     * @param direccion La nueva dirección del agricultor.
+     * @param telefono El nuevo teléfono del agricultor.
+     * @param email El nuevo email del agricultor.
+     * @param certificaciones Un JSON string de las nuevas certificaciones (opcional).
+     */
+    @Transaction()
+    public async actualizarAgricultor(
+        ctx: Context,
+        idAgricultor: string,
+        nombre: string,
+        direccion: string, 
+        telefono: string,
+        email: string,
+        certificaciones?: string,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== ADMIN_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede actualizar información de agricultores.`);
+        }
+
+        const agricultorAsBytes = await ctx.stub.getState(idAgricultor);
+        if (!agricultorAsBytes || agricultorAsBytes.length === 0) {
+            throw new Error(`El agricultor con ID '${idAgricultor}' no existe.`);
+        }
+
+        const agricultor: Agricultor = JSON.parse(agricultorAsBytes.toString());
+
+        agricultor.nombre = nombre;
+        agricultor.direccion = direccion;
+        agricultor.telefono = telefono;
+        agricultor.email = email;
+        agricultor.certificaciones = certificaciones ? JSON.parse(certificaciones) : [];
+
+        await ctx.stub.putState(idAgricultor, Buffer.from(JSON.stringify(agricultor)));
+        console.log(`Agricultor '${idAgricultor}' actualizado por '${invokingMSP}'.`);
+    }
+
+    /**
+     * Elimina un agricultor existente.
+     * Solo puede ser invocada por un Administrador.
+     * @param ctx El contexto de la transacción.
+     * @param idAgricultor El ID del agricultor a eliminar.
+     */
+    @Transaction()
+    public async eliminarAgricultor(ctx: Context, idAgricultor: string): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+        if (invokingMSP !== ADMIN_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede eliminar agricultores.`);
+        }
+        
+        const agricultorAsBytes = await ctx.stub.getState(idAgricultor);
+        if (!agricultorAsBytes || agricultorAsBytes.length === 0) {
+            throw new Error(`El agricultor con ID '${idAgricultor}' no existe.`);
+        }
+        
+        await ctx.stub.deleteState(idAgricultor);
+        console.log(`Agricultor '${idAgricultor}' eliminado por '${invokingMSP}'.`);
+    }
+
+
+
+
+
+    // --- Funciones para el Productor ---
+
+    /**
+     * Registra una nueva materia prima en el sistema.
+     * Solo puede ser invocada por un Productor.
+     * @param ctx El contexto de la transacción.
+     * @param id El ID único de la materia prima.
+     * @param nombre El nombre de la materia prima.
+     * @param origen El origen de la materia prima.
+     * @param caracteristicas Las características de la materia prima.
+     * @param certificaciones Un JSON string de las certificaciones (opcional).
+     */
+    @Transaction()
+    public async registrarMateriaPrima(
+        ctx: Context,
+        id: string,
+        nombre: string,
+        origen: Origen,
+        caracteristicas: string,
+        certificaciones?: string,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== PRODUCTOR_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Productor (${PRODUCTOR_MSP}) puede registrar materias primas.`);
+        }
+
+        const materiaPrimaJSON = await ctx.stub.getState(id);
+        if (materiaPrimaJSON && materiaPrimaJSON.length > 0) {
+            throw new Error(`La materia prima con ID '${id}' ya existe.`);
+        }
+
+        let certsArray: string[] = [];
+        if (certificaciones) {
+            try {
+                certsArray = JSON.parse(certificaciones);
+            } catch (e) {
+                throw new Error(`Formato de certificaciones inválido: ${(e as Error).message}`);
+            }
+        }
+
+        const nuevaMateriaPrima: MateriaPrima = {
+            id,
+            nombre,
+            origen,
+            caracteristicas,
+            certificaciones: certsArray,
+            propietarioMSP: invokingMSP,
+            fechaRegistro: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+            historialTransferencias: [],
+        };
+
+        await ctx.stub.putState(id, Buffer.from(JSON.stringify(nuevaMateriaPrima)));
+        console.log(`Materia prima '${id}' registrada por '${invokingMSP}'.`);
+    }
+
+    /**
+     * Propone la transferencia de una materia prima de un Productor a una Fábrica.
+     * Solo puede ser invocada por un Productor.
+     * @param ctx El contexto de la transacción.
+     * @param materiaPrimaId El ID de la materia prima a transferir.
+     * @param fabricaMSP El MSP ID de la Fábrica destino.
+     */
+    @Transaction()
+    public async proponerTransferenciaMateriaPrima(
+        ctx: Context,
+        materiaPrimaId: string,
+        fabricaMSP: string,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== PRODUCTOR_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Productor (${PRODUCTOR_MSP}) puede transferir materias primas.`);
+        }
+
+        if (fabricaMSP !== FABRICA_MSP) {
+            throw new Error(`DESTINO INVÁLIDO: Las materias primas solo pueden transferirse a Fábricas (${FABRICA_MSP}).`);
+        }
+
+        const materiaPrimaAsBytes = await ctx.stub.getState(materiaPrimaId);
+        if (!materiaPrimaAsBytes || materiaPrimaAsBytes.length === 0) {
+            throw new Error(`La materia prima con ID '${materiaPrimaId}' no existe.`);
+        }
+
+        const materiaPrima: MateriaPrima = JSON.parse(materiaPrimaAsBytes.toString());
+
+        if (materiaPrima.propietarioMSP !== invokingMSP) {
+            throw new Error(`El Productor '${invokingMSP}' no es el propietario actual de la materia prima '${materiaPrimaId}'.`);
+        }
+
+        // Registrar la propuesta de transferencia
+        const nuevaTransferencia: Transferencia = {
+            deMSP: invokingMSP,
+            aMSP: fabricaMSP,
+            fecha: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+            estado: 'PENDIENTE',
+            idActivo: materiaPrimaId,
+        };
+
+        materiaPrima.historialTransferencias.push(nuevaTransferencia);
+        await ctx.stub.putState(materiaPrimaId, Buffer.from(JSON.stringify(materiaPrima)));
+
+        console.log(`Propuesta de transferencia de '${materiaPrimaId}' de '${invokingMSP}' a '${fabricaMSP}' en estado PENDIENTE.`);
+    }
+
+    // --- Funciones para la Fábrica ---
+
+    /**
+     * Una Fábrica acepta o rechaza la transferencia de una materia prima.
+     * Solo puede ser invocada por una Fábrica.
+     * @param ctx El contexto de la transacción.
+     * @param materiaPrimaId El ID de la materia prima.
+     * @param aceptar True para aceptar, False para rechazar.
+     */
+    @Transaction()
+    public async responderTransferenciaMateriaPrima(
+        ctx: Context,
+        materiaPrimaId: string,
+        aceptar: boolean,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== FABRICA_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo una Fábrica (${FABRICA_MSP}) puede responder a transferencias de materias primas.`);
+        }
+
+        const materiaPrimaAsBytes = await ctx.stub.getState(materiaPrimaId);
+        if (!materiaPrimaAsBytes || materiaPrimaAsBytes.length === 0) {
+            throw new Error(`La materia prima con ID '${materiaPrimaId}' no existe.`);
+        }
+
+        const materiaPrima: MateriaPrima = JSON.parse(materiaPrimaAsBytes.toString());
+        const ultimaTransferencia = materiaPrima.historialTransferencias[materiaPrima.historialTransferencias.length - 1];
+
+        if (!ultimaTransferencia || ultimaTransferencia.estado !== 'PENDIENTE' || ultimaTransferencia.aMSP !== invokingMSP) {
+            throw new Error(`No hay una transferencia pendiente para la materia prima '${materiaPrimaId}' dirigida a esta Fábrica.`);
+        }
+
+        if (aceptar) {
+            ultimaTransferencia.estado = 'ACEPTADA';
+            materiaPrima.propietarioMSP = invokingMSP; // La Fábrica se convierte en la propietaria
+            console.log(`Fábrica '${invokingMSP}' ha ACEPTADO la transferencia de '${materiaPrimaId}'.`);
+        } else {
+            ultimaTransferencia.estado = 'RECHAZADA';
+            console.log(`Fábrica '${invokingMSP}' ha RECHAZADO la transferencia de '${materiaPrimaId}'.`);
+        }
+
+        await ctx.stub.putState(materiaPrimaId, Buffer.from(JSON.stringify(materiaPrima)));
+    }
+
+    /**
+     * Registra un nuevo producto terminado.
+     * Solo puede ser invocada por una Fábrica.
+     * @param ctx El contexto de la transacción.
+     * @param id El ID único del producto terminado.
+     * @param nombre El nombre del producto.
+     * @param descripcion La descripción del producto.
+     * @param materiasPrimasIds Un JSON string de los IDs de las materias primas utilizadas.
+     * @param procesoTransformacion Información sobre el proceso de transformación.
+     */
+    @Transaction()
+    public async registrarProductoTerminado(
+        ctx: Context,
+        id: string,
+        nombre: string,
+        descripcion: string,
+        materiasPrimasIds: string, // JSON string array
+        procesoTransformacion: string,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== FABRICA_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo una Fábrica (${FABRICA_MSP}) puede registrar productos terminados.`);
+        }
+
+        const productoJSON = await ctx.stub.getState(id);
+        if (productoJSON && productoJSON.length > 0) {
+            throw new Error(`El producto con ID '${id}' ya existe.`);
+        }
+
+        let mpIdsArray: string[] = [];
+        try {
+            mpIdsArray = JSON.parse(materiasPrimasIds);
+        } catch (e) {
+            throw new Error(`Formato de materiasPrimasIds inválido: ${(e as Error).message}`);
+        }
+
+        // Opcional: Verificar que las materias primas existan y pertenezcan a esta Fábrica
+        for (const mpId of mpIdsArray) {
+            const mpAsBytes = await ctx.stub.getState(mpId);
+            if (!mpAsBytes || mpAsBytes.length === 0) {
+                throw new Error(`Materia prima '${mpId}' no encontrada.`);
+            }
+            const mp: MateriaPrima = JSON.parse(mpAsBytes.toString());
+            if (mp.propietarioMSP !== invokingMSP) {
+                throw new Error(`La materia prima '${mpId}' no pertenece a esta Fábrica.`);
+            }
+        }
+
+        const nuevoProducto: ProductoTerminado = {
+            id,
+            nombre,
+            descripcion,
+            materiasPrimasIds: mpIdsArray,
+            procesoTransformacion,
+            propietarioMSP: invokingMSP,
+            fechaRegistro: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+            historialTransferencias: [],
+        };
+
+        await ctx.stub.putState(id, Buffer.from(JSON.stringify(nuevoProducto)));
+        console.log(`Producto terminado '${id}' registrado por '${invokingMSP}'.`);
+    }
+
+    /**
+     * Propone la transferencia de un producto terminado de una Fábrica a un Minorista.
+     * Solo puede ser invocada por una Fábrica.
+     * @param ctx El contexto de la transacción.
+     * @param productoId El ID del producto a transferir.
+     * @param minoristaMSP El MSP ID del Minorista destino.
+     */
+    @Transaction()
+    public async proponerTransferenciaProducto(
+        ctx: Context,
+        productoId: string,
+        minoristaMSP: string,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== FABRICA_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo una Fábrica (${FABRICA_MSP}) puede transferir productos.`);
+        }
+
+        if (minoristaMSP !== MINORISTA_MSP) {
+            throw new Error(`DESTINO INVÁLIDO: Los productos solo pueden transferirse a Minoristas (${MINORISTA_MSP}).`);
+        }
+
+        const productoAsBytes = await ctx.stub.getState(productoId);
+        if (!productoAsBytes || productoAsBytes.length === 0) {
+            throw new Error(`El producto con ID '${productoId}' no existe.`);
+        }
+
+        const producto: ProductoTerminado = JSON.parse(productoAsBytes.toString());
+
+        if (producto.propietarioMSP !== invokingMSP) {
+            throw new Error(`La Fábrica '${invokingMSP}' no es el propietario actual del producto '${productoId}'.`);
+        }
+
+        const nuevaTransferencia: Transferencia = {
+            deMSP: invokingMSP,
+            aMSP: minoristaMSP,
+            fecha: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+            estado: 'PENDIENTE',
+            idActivo: productoId,
+        };
+
+        producto.historialTransferencias.push(nuevaTransferencia);
+        await ctx.stub.putState(productoId, Buffer.from(JSON.stringify(producto)));
+
+        console.log(`Propuesta de transferencia de '${productoId}' de '${invokingMSP}' a '${minoristaMSP}' en estado PENDIENTE.`);
+    }
+
+    // --- Funciones para el Minorista ---
+
+    /**
+     * Un Minorista acepta o rechaza la transferencia de un producto terminado.
+     * Solo puede ser invocada por un Minorista.
+     * @param ctx El contexto de la transacción.
+     * @param productoId El ID del producto.
+     * @param aceptar True para aceptar, False para rechazar.
+     */
+    @Transaction()
+    public async responderTransferenciaProducto(
+        ctx: Context,
+        productoId: string,
+        aceptar: boolean,
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== MINORISTA_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Minorista (${MINORISTA_MSP}) puede responder a transferencias de productos.`);
+        }
+
+        const productoAsBytes = await ctx.stub.getState(productoId);
+        if (!productoAsBytes || productoAsBytes.length === 0) {
+            throw new Error(`El producto con ID '${productoId}' no existe.`);
+        }
+
+        const producto: ProductoTerminado = JSON.parse(productoAsBytes.toString());
+        const ultimaTransferencia = producto.historialTransferencias[producto.historialTransferencias.length - 1];
+
+        if (!ultimaTransferencia || ultimaTransferencia.estado !== 'PENDIENTE' || ultimaTransferencia.aMSP !== invokingMSP) {
+            throw new Error(`No hay una transferencia pendiente para el producto '${productoId}' dirigida a este Minorista.`);
+        }
+
+        if (aceptar) {
+            ultimaTransferencia.estado = 'ACEPTADA';
+            producto.propietarioMSP = invokingMSP; // El Minorista se convierte en el propietario
+            console.log(`Minorista '${invokingMSP}' ha ACEPTADO la transferencia de '${productoId}'.`);
+        } else {
+            ultimaTransferencia.estado = 'RECHAZADA';
+            console.log(`Minorista '${invokingMSP}' ha RECHAZADO la transferencia de '${productoId}'.`);
+        }
+
+        await ctx.stub.putState(productoId, Buffer.from(JSON.stringify(producto)));
+    }
+
+    /**
+     * Propone la transferencia de un producto terminado de un Minorista a un Consumidor.
+     * Solo puede ser invocada por un Minorista.
+     * @param ctx El contexto de la transacción.
+     * @param productoId El ID del producto a transferir.
+     * @param consumidorMSP El MSP ID del Consumidor destino (aquí puede ser un MSP genérico o incluso el propio Minorista si no se registra al consumidor individualmente).
+     */
+    @Transaction()
+    public async transferirProductoAConsumidor(
+        ctx: Context,
+        productoId: string,
+        consumidorMSP: string, // Podría ser un MSP genérico para "Consumidor Final" o incluso el propio Minorista si no se rastrea al consumidor individualmente.
+    ): Promise<void> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const invokingMSP = clientIdentity.getMSPID();
+
+        if (invokingMSP !== MINORISTA_MSP) {
+            throw new Error(`ACCESO DENEGADO: Solo un Minorista (${MINORISTA_MSP}) puede transferir productos a Consumidores.`);
+        }
+
+        // Aunque el consumidor sea el punto final, Fabric necesita un MSP para el destinatario.
+        // Aquí podríamos aceptar un MSP_ID_CONSUMIDOR_FINAL o incluso el mismo MINORISTA_MSP si el consumidor no tiene un MSP propio en la red.
+        // Para este ejemplo, asumiremos que existe un MSP_ID para Consumidores.
+        if (consumidorMSP !== CONSUMIDOR_MSP) {
+            console.warn(`ADVERTENCIA: El consumidor con MSP '${consumidorMSP}' no es el MSP esperado para Consumidores '${CONSUMIDOR_MSP}'.`);
+            // Se permite pero con advertencia, o puedes lanzar un error si debe ser estrictamente CONSUMIDOR_MSP.
+        }
+
+        const productoAsBytes = await ctx.stub.getState(productoId);
+        if (!productoAsBytes || productoAsBytes.length === 0) {
+            throw new Error(`El producto con ID '${productoId}' no existe.`);
+        }
+
+        const producto: ProductoTerminado = JSON.parse(productoAsBytes.toString());
+
+        if (producto.propietarioMSP !== invokingMSP) {
+            throw new Error(`El Minorista '${invokingMSP}' no es el propietario actual del producto '${productoId}'.`);
+        }
+
+        const nuevaTransferencia: Transferencia = {
+            deMSP: invokingMSP,
+            aMSP: consumidorMSP,
+            fecha: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+            estado: 'ACEPTADA', // La transferencia al consumidor es final y se considera aceptada directamente
+            idActivo: productoId,
+        };
+
+        producto.historialTransferencias.push(nuevaTransferencia);
+        producto.propietarioMSP = consumidorMSP; // El consumidor se convierte en el propietario final
+
+        await ctx.stub.putState(productoId, Buffer.from(JSON.stringify(producto)));
+
+        console.log(`Producto '${productoId}' transferido a Consumidor '${consumidorMSP}' por '${invokingMSP}'.`);
+    }
+
+    // --- Funciones de Trazabilidad (para todos, especialmente Consumidor) ---
+
+    /**
+     * Obtiene una materia prima por su ID.
+     * Cualquier actor puede invocarla (solo lectura).
+     * @param ctx El contexto de la transacción.
+     * @param id El ID de la materia prima.
+     * @returns La materia prima como string JSON.
+     */
+    @Transaction(false) // Indica que es una función de solo lectura (query)
+    @Returns('string')
+    public async consultarMateriaPrima(ctx: Context, id: string): Promise<string> {
+        const materiaPrimaAsBytes = await ctx.stub.getState(id);
+        if (!materiaPrimaAsBytes || materiaPrimaAsBytes.length === 0) {
+            throw new Error(`La materia prima con ID '${id}' no existe.`);
+        }
+        return materiaPrimaAsBytes.toString();
+    }
+
+    /**
+     * Obtiene un producto terminado por su ID.
+     * Cualquier actor puede invocarla (solo lectura).
+     * @param ctx El contexto de la transacción.
+     * @param id El ID del producto terminado.
+     * @returns El producto terminado como string JSON.
+     */
+    @Transaction(false) // Indica que es una función de solo lectura (query)
+    @Returns('string')
+    public async consultarProductoTerminado(ctx: Context, id: string): Promise<string> {
+        const productoAsBytes = await ctx.stub.getState(id);
+        if (!productoAsBytes || productoAsBytes.length === 0) {
+            throw new Error(`El producto con ID '${id}' no existe.`);
+        }
+        return productoAsBytes.toString();
+    }
+
+    /**
+     * Obtiene el historial completo de un activo (materia prima o producto) por su ID.
+     * Esta función es crucial para la trazabilidad y puede ser invocada por cualquier actor.
+     * @param ctx El contexto de la transacción.
+     * @param id El ID del activo (materia prima o producto).
+     * @returns El historial de cambios del activo como un array de objetos JSON.
+     */
+    @Transaction(false)
+    @Returns('string')
+    public async obtenerHistorialActivo(ctx: Context, id: string): Promise<string> {
+        const exists = await this.assetExists(ctx, id);
+        if (!exists) {
+            throw new Error(`El activo con ID '${id}' no existe.`);
+        }
+
+        const historyIterator = await ctx.stub.getHistoryForKey(id);
+        const results = [];
+        let current = await historyIterator.next();
+        while (!current.done) {
+            const txId = current.value.txId;
+            const value = current.value.value.toString();
+            const timestamp = new Date(current.value.timestamp.seconds.toNumber() * 1000).toISOString();
+            const isDelete = current.value.isDelete;
+
+            results.push({
+                txId,
+                timestamp,
+                value: value ? JSON.parse(value) : null,
+                isDelete,
+            });
+            current = await historyIterator.next();
+        }
+        await historyIterator.close();
+        return JSON.stringify(results);
+    }
+
+
+    /**
+     * Función auxiliar para verificar si un activo existe.
+     */
+    private async assetExists(ctx: Context, id: string): Promise<boolean> {
+        const assetAsBytes = await ctx.stub.getState(id);
+        return assetAsBytes && assetAsBytes.length > 0;
+    }
+
+    /**
+     * Función auxiliar para obtener la identidad del cliente invocador.
+     * Puede ser útil para depuración.
+     */
+    @Transaction(false)
+    @Returns('string')
+    public async getInvokerDetails(ctx: Context): Promise<string> {
+        const clientIdentity: ClientIdentity = ctx.clientIdentity;
+        const mspid = clientIdentity.getMSPID();
+        const id = clientIdentity.getID(); // Esto incluye el certificado X.509 completo
+
+        return JSON.stringify({
+            mspid,
+            id,
+        });
+    }
+
+}

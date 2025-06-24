@@ -1,0 +1,46 @@
+#!/bin/bash
+
+echo "Script started"
+
+# Start the network
+echo "  Cleaning up the system"
+./clear-cc-containers.sh
+cd ./fabric-samples/test-network
+./network.sh down &> /dev/null
+echo "  Waiting for the network to be down"
+sleep 3
+
+echo "  Starting the network"
+./network.sh up createChannel -ca -c mychannel &> /dev/null
+echo "  Waiting for the network to be up"
+sleep 3
+
+# Setting up the tunnel host variable
+echo "  Setting up the tunnel host variable"
+echo "127.0.0.1 host.docker.internal" | sudo tee -a /etc/hosts
+echo "  Waiting for the tunnel host variable to be set"
+sleep 1
+
+# Deploy the chaincode
+echo "  Deploying the chaincode"
+./network.sh deployCCAAS \
+   -ccn basicts \
+   -ccp ../asset-transfer-basic/chaincode-typescript \
+   -ccl typescript &> /dev/null
+echo "  Waiting for the chaincode to be deployed"
+sleep 3
+cd ../..
+
+# Extracting the CHAINCODE_ID
+CHAINCODE_ID=$(docker logs peer0.org1.example.com 2>&1 | grep "Successfully installed chaincode with package ID" | awk -F"'" '{print $2}')
+CHAINCODE_SERVER_ADDRESS="host.docker.internal:9998"
+
+echo "  CHAINCODE_ID: $CHAINCODE_ID"
+echo "  CHAINCODE_SERVER_ADDRESS: $CHAINCODE_SERVER_ADDRESS"
+echo "  --------------------------------"
+echo "  Remember to set the CHAINCODE_ID and CHAINCODE_SERVER_ADDRESS manually into the bash session you will run the chaincode service"
+echo "  --------------------------------"
+sleep 1
+
+
+echo "Script completed"

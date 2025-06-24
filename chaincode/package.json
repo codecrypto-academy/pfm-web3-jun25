@@ -10,7 +10,6 @@
     "lint": "eslint . --ext .ts",
     "test": "jest",
     "start": "tsc && set -x && fabric-chaincode-node server --chaincode-address=$CHAINCODE_SERVER_ADDRESS --chaincode-id=$CHAINCODE_ID"
- 
   },
   "keywords": [],
   "author": "",
