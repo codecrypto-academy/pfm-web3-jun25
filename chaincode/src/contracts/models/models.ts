@@ -1,5 +1,9 @@
 // src/lib/models.ts
 
+export interface Administrator {
+  wallet: string;
+}
+
 export interface Origen {
   idProducer: string;
   idFinca: string;
@@ -7,13 +11,13 @@ export interface Origen {
 }
 
 export interface Producer {
-  idProducer: string;
-  nombre: string;
-  direccion: string;
-  telefono: string;
+  wallet: string;
+  name: string;
+  address: string;
+  phone: string;
   email: string;
-  certificaciones: string[];
-  fechaRegistro: string;
+  certification: string[];
+  creationDate: string;
 }
 
 export interface RawMaterial {

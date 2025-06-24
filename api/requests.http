@@ -1,0 +1,58 @@
+@BASE_URL = http://localhost:5551
+@SUPPLY_CHAIN_URL = {{BASE_URL}}/supply-chain
+
+
+
+
+
+### Ping
+GET {{BASE_URL}}/ping
+
+### Ping with name
+GET {{BASE_URL}}/ping/John
+
+
+
+
+
+### Init admin
+POST {{SUPPLY_CHAIN_URL}}/init-admin
+
+### Create admin
+POST {{SUPPLY_CHAIN_URL}}/create-admin
+Content-Type: application/json
+
+{
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D3"
+}
+
+### Get admin
+GET {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D0
+
+### Get admin
+GET {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D1
+
+### Get admin
+GET {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D3
+
+### Get all admins
+GET {{SUPPLY_CHAIN_URL}}/admin
+
+### Delete admin
+DELETE {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D0
+
+### Delete admin
+DELETE {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D1
+
+
+
+
+
+### Create mock producers
+POST {{SUPPLY_CHAIN_URL}}/create-producers
+
+### Get producer
+GET {{SUPPLY_CHAIN_URL}}/producer/1
+
+### Delete producer
+DELETE {{SUPPLY_CHAIN_URL}}/producer/1

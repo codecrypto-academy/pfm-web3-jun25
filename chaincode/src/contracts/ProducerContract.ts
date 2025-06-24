@@ -22,7 +22,7 @@ export class ProducerContract extends Contract {
      */
     @Transaction()
     public async InitLedger(ctx: Context): Promise<void> {
-        console.log('El ledger ha sido inicializado.');
+        console.log('El ledger de productores ha sido inicializado.');
         // Puedes precargar algunos datos si es necesario para pruebas.
     }
 
@@ -32,20 +32,20 @@ export class ProducerContract extends Contract {
      * Registra un nuevo productor en el sistema.
      * Solo puede ser invocada por un Administrador.
      * @param ctx El contexto de la transacción.
-     * @param idProducer El ID único del productor.
-     * @param nombre El nombre del productor.
-     * @param direccion La dirección del productor.
-     * @param telefono El teléfono del productor.
+     * @param wallet La wallet del productor.
+     * @param name El nombre del productor.
+     * @param address La dirección del productor.
+     * @param phone El teléfono del productor.
      * @param email El email del productor.
      * @param certificaciones Un JSON string de las certificaciones (opcional).
      */
     @Transaction()
     public async createProducer(
         ctx: Context,
-        idProducer: string,
-        nombre: string,
-        direccion: string, 
-        telefono: string,
+        wallet: string,
+        name: string,
+        address: string, 
+        phone: string,
         email: string,
         certificaciones?: string,
     ): Promise<void> {
@@ -56,48 +56,66 @@ export class ProducerContract extends Contract {
             throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede registrar agricultores.`);
         }
 
-        const agricultorJSON = await ctx.stub.getState(idProducer);
+        const agricultorJSON = await ctx.stub.getState(wallet);
         if (agricultorJSON && agricultorJSON.length > 0) {
-            throw new Error(`El agricultor con ID '${idProducer}' ya existe.`);
+            throw new Error(`El agricultor con ID '${wallet}' ya existe.`);
         }
 
-        const nuevoAgricultor: Producer = {
-            idProducer,
-            nombre,
-            direccion,
-            telefono,
+        const newProducer: Producer = {
+            wallet,
+            name,
+            address,
+            phone,
             email,
-            certificaciones: certificaciones ? JSON.parse(certificaciones) : [],
-            fechaRegistro: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+            certification: certificaciones ? JSON.parse(certificaciones) : [],
+            creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
         };
 
-        await ctx.stub.putState(idProducer, Buffer.from(JSON.stringify(nuevoAgricultor)));
-        console.log(`Agricultor '${idProducer}' registrado por '${invokingMSP}'.`);
+        await ctx.stub.putState(wallet, Buffer.from(JSON.stringify(newProducer)));
+        console.log(`Agricultor '${wallet}' registrado por '${invokingMSP}'.`);
     }
 
     /**
      * Consulta un productor existente.
      * @param ctx El contexto de la transacción.
-     * @param idProducer El ID del productor a consultar.
+     * @param wallet El wallet del productor a consultar.
      */
     @Transaction()
-    public async getProducer(ctx: Context, idProducer: string): Promise<string> {
+    public async getProducer(ctx: Context, wallet: string): Promise<string> {
         try {
-            const producerAsBytes = await ctx.stub.getState(idProducer);
+            const producerAsBytes = await ctx.stub.getState(wallet);
             if (!producerAsBytes || producerAsBytes.length === 0) {
-                throw new Error(`El productor con ID '${idProducer}' no existe.`);
+                throw new Error(`El productor con ID '${wallet}' no existe.`);
             }
             return producerAsBytes.toString();            
         } catch (error) {
-            throw new Error(`Error al consultar el productor con ID '${idProducer}': ${error}`);
+            throw new Error(`Error al consultar el productor con ID '${wallet}': ${error}`);
         }
+    }
+
+    /**
+     * Obtiene todos los productores registrados.
+     * @param ctx El contexto de la transacción.
+     * @returns Un array de productores.
+     */
+    @Transaction()
+    public async getAllProducers(ctx: Context): Promise<Producer[]> {
+        const resultsIterator = await ctx.stub.getQueryResult('SELECT * FROM Producer');
+        const allResults: Producer[] = [];
+        let result = await resultsIterator.next();
+        while (result.value) {
+            const json = JSON.parse(result.value.toString());
+            allResults.push(json);
+            result = await resultsIterator.next();
+        }
+        return allResults;
     }
 
     /**
      * Actualiza la información de un productor existente.
      * Solo puede ser invocada por un Administrador.
      * @param ctx El contexto de la transacción.
-     * @param idProducer El ID del productor a actualizar.
+     * @param wallet El wallet del productor a actualizar.
      * @param nombre El nuevo nombre del productor.
      * @param direccion La nueva dirección del productor.
      * @param telefono El nuevo teléfono del productor.
@@ -107,10 +125,10 @@ export class ProducerContract extends Contract {
     @Transaction()
     public async updateProducer(
         ctx: Context,
-        idProducer: string,
-        nombre: string,
-        direccion: string, 
-        telefono: string,
+        wallet: string,
+        name: string,
+        address: string, 
+        phone: string,
         email: string,
         certificaciones?: string,
     ): Promise<void> {
@@ -121,44 +139,44 @@ export class ProducerContract extends Contract {
             throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede actualizar información de agricultores.`);
         }
 
-        const producerAsBytes = await ctx.stub.getState(idProducer);
+        const producerAsBytes = await ctx.stub.getState(wallet);
         if (!producerAsBytes || producerAsBytes.length === 0) {
-            throw new Error(`El productor con ID '${idProducer}' no existe.`);
+            throw new Error(`El productor con ID '${wallet}' no existe.`);
         }
 
         const producer: Producer = JSON.parse(producerAsBytes.toString());
 
-        producer.nombre = nombre;
-        producer.direccion = direccion;
-        producer.telefono = telefono;
+        producer.name = name;
+        producer.address = address;
+        producer.phone = phone;
         producer.email = email;
-        producer.certificaciones = certificaciones ? JSON.parse(certificaciones) : [];
+        producer.certification = certificaciones ? JSON.parse(certificaciones) : [];
 
-        await ctx.stub.putState(idProducer, Buffer.from(JSON.stringify(producer)));
-        console.log(`Productor '${idProducer}' actualizado por '${invokingMSP}'.`);
+        await ctx.stub.putState(wallet, Buffer.from(JSON.stringify(producer)));
+        console.log(`Productor '${wallet}' actualizado por '${invokingMSP}'.`);
     }
 
     /**
      * Elimina un agricultor existente.
      * Solo puede ser invocada por un Administrador.
      * @param ctx El contexto de la transacción.
-     * @param idProducer El ID del productor a eliminar.
+     * @param wallet El wallet del productor a eliminar.
      */
     @Transaction()
-    public async deleteProducer(ctx: Context, idProducer: string): Promise<void> {
+    public async deleteProducer(ctx: Context, wallet: string): Promise<void> {
         const clientIdentity: ClientIdentity = ctx.clientIdentity;
         const invokingMSP = clientIdentity.getMSPID();
         if (invokingMSP !== ADMIN_MSP) {
             throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede eliminar agricultores.`);
         }
         
-        const producerAsBytes = await ctx.stub.getState(idProducer);
+        const producerAsBytes = await ctx.stub.getState(wallet);
         if (!producerAsBytes || producerAsBytes.length === 0) {
-            throw new Error(`El productor con ID '${idProducer}' no existe.`);
+            throw new Error(`El productor con ID '${wallet}' no existe.`);
         }
         
-        await ctx.stub.deleteState(idProducer);
-        console.log(`Productor '${idProducer}' eliminado por '${invokingMSP}'.`);
+        await ctx.stub.deleteState(wallet);
+        console.log(`Productor '${wallet}' eliminado por '${invokingMSP}'.`);
     }
 
 }

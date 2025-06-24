@@ -47,7 +47,6 @@ export const getContract = async (contractName: string) => {
 
   try {
     client = await newGRPcConnection();
-    console.log("Connected to Fabric");
   } catch (error) {
     console.log("Error connecting to Fabric", error);
     throw error;
@@ -70,10 +69,6 @@ export const getContract = async (contractName: string) => {
 
     const network = gateway.getNetwork(CHANNEL);
     const contract = network.getContract(CHAINCODE, contractName);
-
-    gateway.close();
-    client.close();
-    console.log("Disconnected from Fabric");
 
     return contract;
   } catch (error) {
