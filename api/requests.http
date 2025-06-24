@@ -17,42 +17,117 @@ GET {{BASE_URL}}/ping/John
 
 ### Init admin
 POST {{SUPPLY_CHAIN_URL}}/init-admin
+Content-Type: application/json
+
+{
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
 
 ### Create admin
 POST {{SUPPLY_CHAIN_URL}}/create-admin
 Content-Type: application/json
 
 {
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c",
   "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D3"
 }
 
 ### Get admin
-GET {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D0
+POST {{SUPPLY_CHAIN_URL}}/get-admin
+Content-Type: application/json
+
+{
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
 
 ### Get admin
-GET {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D1
+POST {{SUPPLY_CHAIN_URL}}/get-admin
+Content-Type: application/json
+
+{
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D1",
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
 
 ### Get admin
-GET {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D3
+POST {{SUPPLY_CHAIN_URL}}/get-admin
+Content-Type: application/json
+
+{
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D3",
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
 
 ### Get all admins
-GET {{SUPPLY_CHAIN_URL}}/admin
+POST {{SUPPLY_CHAIN_URL}}/get-all-admins
+Content-Type: application/json
+
+{
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
 
 ### Delete admin
-DELETE {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D0
+DELETE {{SUPPLY_CHAIN_URL}}/admin
+Content-Type: application/json
+
+{
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
+
 
 ### Delete admin
-DELETE {{SUPPLY_CHAIN_URL}}/admin/0x23997E1562faB0815C9Bb15f06D48fD7079273D1
+DELETE {{SUPPLY_CHAIN_URL}}/admin
+Content-Type: application/json
+
+{
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D3",
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
 
 
 
 
 
-### Create mock producers
-POST {{SUPPLY_CHAIN_URL}}/create-producers
+### Init producer
+POST {{SUPPLY_CHAIN_URL}}/init-producer
+
+### Create producer
+POST {{SUPPLY_CHAIN_URL}}/create-producer
+Content-Type: application/json
+
+{
+  "wallet": "0x4567890123456789012345678901234567890123",
+  "name": "Productor 4",
+  "address": "Dirección 4",
+  "phone": "1234567890",
+  "email": "productor4@example.com",
+  "certification": {
+    "Nombre Certificación 1": "Valor Certificación 1",
+    "Nombre Certificación 2": "Valor Certificación 2",
+    "Nombre Certificación 3": "Valor Certificación 3"
+  }
+}
 
 ### Get producer
-GET {{SUPPLY_CHAIN_URL}}/producer/1
+GET {{SUPPLY_CHAIN_URL}}/producer/0x1234567890123456789012345678901234567890
 
 ### Delete producer
 DELETE {{SUPPLY_CHAIN_URL}}/producer/1

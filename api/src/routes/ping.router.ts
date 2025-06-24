@@ -1,5 +1,5 @@
 import express from 'express';
-import { getContract } from "../services/hlf";
+import { getContract } from "../services/hlf.service";
 const router = express.Router();
 
 // Ping the contract

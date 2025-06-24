@@ -42,5 +42,9 @@ echo "  Remember to set the CHAINCODE_ID and CHAINCODE_SERVER_ADDRESS manually i
 echo "  --------------------------------"
 sleep 1
 
+echo "  Cleaning up the chaincode containers"
+./clear-cc-containers.sh
+echo "  Waiting for the chaincode containers to be cleaned up"
+sleep 1
 
 echo "Script completed"

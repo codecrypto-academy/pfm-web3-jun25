@@ -1,11 +1,10 @@
 import express from 'express';
 import cors from 'cors';
 import bodyParser from 'body-parser';
-import { ethers } from 'ethers';
-import { getData, getContract } from './services/hlf';
 import pingRouter from './routes/ping.router';
 import producerRouter from './routes/producer.router';
 import adminRouter from './routes/admin.router';
+import { signMessage } from './services/signing.service';
 
 const PORT = process.env.PORT || 5551;
 
@@ -15,10 +14,14 @@ app.use(cors());
 app.use(bodyParser.json());
 
 const init = async () => {
-  const pingContract = await getContract("PingContract");
+  // const pingContract = await getContract("PingContract");
   // console.log(pingContract.getContractName());
-  const result = await pingContract.submitTransaction("ping");
-  console.log(Buffer.from(result).toString('utf-8'));
+  // const result = await pingContract.submitTransaction("ping");
+  // console.log(Buffer.from(result).toString('utf-8'));
+
+  const message = "This is a mock signature for API testing";
+  const signature = await signMessage(message, "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+  console.log(signature);
 }
 
 app.use('', pingRouter);

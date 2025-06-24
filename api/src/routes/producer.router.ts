@@ -1,69 +1,42 @@
 import express from 'express';
-import { getContract } from "../services/hlf";
+import { getContract } from "../services/hlf.service";
 const router = express.Router();
 
 // Create mock producers
-router.post('/create-producers', async (req, res) => {
+router.post('/init-producer', async (req, res) => {
   try {
     const ProducerContract = await getContract("ProducerContract");
-    
-    const agricultores = [
-      {
-        wallet: "0x1234567890",
-        nombre: "Agricultor 1",
-        direccion: "La direccion del agricultor 1",
-        telefono: "123 123 123",
-        email: "agricultor1@gmail.com",
-        certificaciones: { 
-          cert1: "Certificacion 1 1", 
-          cert2: "Certificacion 1 2"
-        }
-      },
-      {
-        wallet: "0x23234567890",
-        nombre: "Agricultor 2",
-        direccion: "La direccion del agricultor 2",
-        telefono: "321 321 321",
-        email: "agricultor2@gmail.com",
-        certificaciones: { 
-          cert1: "Certificacion 2 1", 
-          cert2: "Certificacion 2 2"
-        }
-      },
-      {
-        wallet: "0x3434567890",
-        nombre: "Agricultor 3",
-        direccion: "La direccion del agricultor 3",
-        telefono: "123 123 123",
-        email: "agricultor3@gmail.com",
-        certificaciones: { 
-          cert1: "Certificacion 3 1", 
-          cert2: "Certificacion 3 2"
-        }
-      },
-      {
-        wallet: "0x454567890",
-        nombre: "Agricultor 4",
-        direccion: "La direccion del agricultor 4",
-        telefono: "123 123 123",
-        email: "agricultor4@gmail.com",
-        certificaciones: { 
-          cert1: "Certificacion 4 1", 
-          cert2: "Certificacion 4 2"
-        }
-      }
-    ]
-  
-    for (const agricultor of agricultores) {
-      console.log('Creating producer', agricultor.wallet);
-  
-      const result = await ProducerContract.submitTransaction("createProducer", agricultor.wallet, agricultor.nombre, agricultor.direccion, agricultor.telefono, agricultor.email, JSON.stringify(agricultor.certificaciones));
-      res.send(Buffer.from(result).toString('utf-8'));
-      
-      console.log(Buffer.from(result).toString('utf-8'));    
-    }
+    const result = await ProducerContract.submitTransaction("InitLedger");
+    console.log('Producer ledger initialized');
+    res.send(Buffer.from(result).toString('utf-8'));
   } catch (error: any) {
-    res.status(500).send(error.message);
+    if (error.details) {
+      console.log(`${error.details[0].message}`);
+      res.status(500).send(error.details[0].message);
+    } else {
+      console.log(`${error.message}`);
+      res.status(500).send(error.message);
+    }
+  }
+});
+
+// Create producer
+router.post('/create-producer', async (req, res) => {
+  // Falta la firma con ethers y pasarla como parametro
+  // 
+  try {
+    const ProducerContract = await getContract("ProducerContract");
+    const result = await ProducerContract.submitTransaction("createProducer", req.body.wallet, req.body.adminWallet, req.body.name, req.body.address, req.body.phone, req.body.email, req.body.certification ? JSON.stringify(req.body.certification) : "");
+    console.log(Buffer.from(result).toString('utf-8'));
+    res.send(Buffer.from(result).toString('utf-8'));
+  } catch (error: any) {
+    if (error.details) {
+      console.log(`${error.details[0].message}`);
+      res.status(500).send(error.details[0].message);
+    } else {
+      console.log(`${error.message}`);
+      res.status(500).send(error.message);
+    }
   }
 });
 
@@ -72,9 +45,16 @@ router.get('/producer/:idProducer', async (req, res) => {
   try {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("getProducer", req.params.idProducer);
+    console.log(Buffer.from(result).toString('utf-8'));
     res.send(Buffer.from(result).toString('utf-8'));
   } catch (error: any) {
-    res.status(500).send(error.message);
+    if (error.details) {
+      console.log(`${error.details[0].message}`);
+      res.status(500).send(error.details[0].message);
+    } else {
+      console.log(`${error.message}`);
+      res.status(500).send(error.message);
+    }
   }
 });
 
