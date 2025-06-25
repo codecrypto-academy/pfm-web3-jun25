@@ -1,16 +1,28 @@
 
 
-SUGERENCIA: Probar si se puede eliminar del deployCCAAS.sh el código que crea los contenedores y puede crear el chaincode_id sin crear éstos contenedores
+> SUGERENCIA: Probar si se puede eliminar del deployCCAAS.sh el código que crea los contenedores y puede crear el chaincode_id sin crear éstos contenedores
 
-export CHAINCODE_ID=basicts_1.0:46e49253a503f0f91e1060119c288476d8de7b1974ee4e3267bd6839f6c5840b
+
+## Red actualmente montada: 
+
+export CHAINCODE_ID=basicts_1.0:46e49253a503f0f91e1060119c288476d8de7b1974ee4e3267bd6839f6c5840b &&
 export CHAINCODE_SERVER_ADDRESS=host.docker.internal:9998
 
-// This data if only for testing
+## This data is the Master data
 
+- Con mi wallet (Súper maestro)
+Signer Wallet (Public): 0x23997E1562faB0815C9Bb15f06D48fD7079273D0
+Message: "This is a mock signature for API testing"
+Signature: 0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b
+
+- Con el primer wallet mock para pruebas 
 Signer Wallet (Public): 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
 Private: 0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
 Message: "This is a mock signature for API testing"
 Signature: 0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c
+
+
+
 
 My wallet:
 "0x23997E1562faB0815C9Bb15f06D48fD7079273D3"
@@ -50,6 +62,9 @@ Mock Producers:
 
 
 Private Keys and Public Keys:
+
+0. Private: 0xdf0bbd9790d689ce11f6ce285fe019206a4bdeb3ca6d1acdc4ff2d56769d2958
+   Public: 0x23997E1562faB0815C9Bb15f06D48fD7079273D0
 
 1. Private: 0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
    Public: 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb

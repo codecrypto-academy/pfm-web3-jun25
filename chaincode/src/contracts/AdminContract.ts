@@ -1,6 +1,6 @@
 import { Context, Contract, Info, Transaction } from 'fabric-contract-api';
 import { Administrator } from './models/models';
-import { verifySignature } from './services/signing.service';
+import { signedByAdmin } from './services/signing.service';
 
 @Info({ title: 'AdminContract', description: 'Contrato inteligente para la gestión de los administradores' })
 export class AdminContract extends Contract {
@@ -12,8 +12,8 @@ export class AdminContract extends Contract {
   @Transaction()
   public async InitLedger(ctx: Context, signer: string, message: string, signature: string): Promise<void> {
 
-    if (!verifySignature(message, signature, signer)) {
-      throw new Error('La firma no es válida');
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
 
     // Inicializar el ledger
@@ -53,8 +53,8 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async createAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
-    if (!verifySignature(message, signature, signer)) {
-      throw new Error('La firma no es válida');
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
 
     const invokingMSP = ctx.clientIdentity.getMSPID();
@@ -83,8 +83,8 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async getAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<string> {
-    if (!verifySignature(message, signature, signer)) {
-      throw new Error('La firma no es válida');
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
 
     const administratorAsBytes = await ctx.stub.getState(this.getAdminKey(wallet));
@@ -104,8 +104,8 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async getAllAdministrators(ctx: Context, signer: string, message: string, signature: string): Promise<Administrator[]> {
-    if (!verifySignature(message, signature, signer)) {
-      throw new Error('La firma no es válida');
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
 
     const startKey = 'admin:';
@@ -144,8 +144,8 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async updateAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
-    if (!verifySignature(message, signature, signer)) {
-      throw new Error('La firma no es válida');
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
     const invokingMSP = ctx.clientIdentity.getMSPID();
 
@@ -172,8 +172,8 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async deleteAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
-    if (!verifySignature(message, signature, signer)) {
-      throw new Error('La firma no es válida');
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
     const invokingMSP = ctx.clientIdentity.getMSPID();
 

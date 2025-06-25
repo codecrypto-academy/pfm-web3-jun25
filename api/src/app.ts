@@ -20,7 +20,7 @@ const init = async () => {
   // console.log(Buffer.from(result).toString('utf-8'));
 
   const message = "This is a mock signature for API testing";
-  const signature = await signMessage(message, "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+  const signature = await signMessage(message, "0xdf0bbd9790d689ce11f6ce285fe019206a4bdeb3ca6d1acdc4ff2d56769d2958");
   console.log(signature);
 }
 
