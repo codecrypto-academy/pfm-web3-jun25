@@ -16,8 +16,14 @@ echo "  Waiting for the network to be up"
 sleep 3
 
 # Setting up the tunnel host variable
-echo "  Setting up the tunnel host variable"
-echo "127.0.0.1 host.docker.internal" | sudo tee -a /etc/hosts
+echo "  Checking and setting up the tunnel host variable"
+# Comprobar si la entrada ya existe en /etc/hosts
+if ! grep -q "127.0.0.1 host.docker.internal" /etc/hosts; then
+  echo "127.0.0.1 host.docker.internal" | sudo tee -a /etc/hosts
+  echo "  '127.0.0.1 host.docker.internal' added to /etc/hosts"
+else
+  echo "  '127.0.0.1 host.docker.internal' already exists in /etc/hosts, skipping addition."
+fi
 echo "  Waiting for the tunnel host variable to be set"
 sleep 1
 
@@ -32,13 +38,15 @@ sleep 3
 cd ../..
 
 # Extracting the CHAINCODE_ID
-CHAINCODE_ID=$(docker logs peer0.org1.example.com 2>&1 | grep "Successfully installed chaincode with package ID" | awk -F"'" '{print $2}')
-CHAINCODE_SERVER_ADDRESS="host.docker.internal:9998"
+export CHAINCODE_ID=$(docker logs peer0.org1.example.com 2>&1 | grep "Successfully installed chaincode with package ID" | awk -F"'" '{print $2}')
+export CHAINCODE_SERVER_ADDRESS="host.docker.internal:9998"
 
+echo "  --------------------------------"
 echo "  CHAINCODE_ID: $CHAINCODE_ID"
 echo "  CHAINCODE_SERVER_ADDRESS: $CHAINCODE_SERVER_ADDRESS"
+echo "  Ready to use with the chaincode service"
 echo "  --------------------------------"
-echo "  Remember to set the CHAINCODE_ID and CHAINCODE_SERVER_ADDRESS manually into the bash session you will run the chaincode service"
+echo "  Remember to set the CHAINCODE_ID and CHAINCODE_SERVER_ADDRESS manually if you use other bash session in order to run the chaincode service"
 echo "  --------------------------------"
 sleep 1
 

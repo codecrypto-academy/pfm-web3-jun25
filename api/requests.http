@@ -3,18 +3,6 @@
 
 
 
-
-
-### Ping
-GET {{BASE_URL}}/ping
-
-### Ping with name
-GET {{BASE_URL}}/ping/John
-
-
-
-
-
 ### 1. Init admin
 POST {{SUPPLY_CHAIN_URL}}/init-admin
 Content-Type: application/json
@@ -85,6 +73,18 @@ Content-Type: application/json
   "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
 }
 
+
+
+### 5.1. Get all admins by 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
+POST {{SUPPLY_CHAIN_URL}}/get-all-admins
+Content-Type: application/json
+
+{
+  "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "message": "This is a mock signature for API testing",
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+}
+
 ### 6. Delete admin
 DELETE {{SUPPLY_CHAIN_URL}}/admin
 Content-Type: application/json
@@ -137,3 +137,16 @@ GET {{SUPPLY_CHAIN_URL}}/producer/0x1234567890123456789012345678901234567890
 
 ### Delete producer
 DELETE {{SUPPLY_CHAIN_URL}}/producer/1
+
+
+
+
+
+
+### Ping
+GET {{BASE_URL}}/ping
+
+### Ping with name
+GET {{BASE_URL}}/ping/John
+
+

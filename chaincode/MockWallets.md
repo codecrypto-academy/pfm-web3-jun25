@@ -2,12 +2,6 @@
 
 > SUGERENCIA: Probar si se puede eliminar del deployCCAAS.sh el código que crea los contenedores y puede crear el chaincode_id sin crear éstos contenedores
 
-
-## Red actualmente montada: 
-
-export CHAINCODE_ID=basicts_1.0:46e49253a503f0f91e1060119c288476d8de7b1974ee4e3267bd6839f6c5840b &&
-export CHAINCODE_SERVER_ADDRESS=host.docker.internal:9998
-
 ## This data is the Master data
 
 - Con mi wallet (Súper maestro)

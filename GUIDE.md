@@ -1,6 +1,6 @@
 # PFM Web 3.0 - Hyperledger Fabric
 
-## 1. Starting the network
+## 1. Start the network
 
 You only have to use the script `start-pfm.sh` to start the network and deploy the CCAAS chaincode: 
 
