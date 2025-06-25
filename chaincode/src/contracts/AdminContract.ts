@@ -9,6 +9,11 @@ export class AdminContract extends Contract {
     super('AdminContract');
   }
 
+  // Formatear el key para el administrador
+  private getAdminKey(wallet: string): string {
+    return `admin:${wallet}`;
+  }
+
   @Transaction()
   public async InitLedger(ctx: Context, signer: string, message: string, signature: string): Promise<void> {
 
@@ -38,26 +43,20 @@ export class AdminContract extends Contract {
 
   // --- Funciones para el Administrador ---
 
-  private getAdminKey(wallet: string): string {
-    return `admin:${wallet}`;
-  }
-
   /**
    * Registra un nuevo administrador en el sistema.
-   * Solo puede ser invocada por un Administrador.
+   * Solo puede ser invocada por un Administrador o el Super Master.
    * @param ctx El contexto de la transacción.
-   * @param wallet La wallet del administrador.
    * @param signer El signer del administrador.
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
+   * @param wallet La wallet del administrador.
    */
   @Transaction()
   public async createAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
     if (!(await signedByAdmin(ctx, message, signature, signer))) {
       throw new Error('Operación no autorizada');
     }
-
-    const invokingMSP = ctx.clientIdentity.getMSPID();
 
     const administratorAsBytes = await ctx.stub.getState(this.getAdminKey(wallet));
     if (administratorAsBytes.length > 0) {
@@ -69,7 +68,7 @@ export class AdminContract extends Contract {
     };
 
     await ctx.stub.putState(this.getAdminKey(wallet), Buffer.from(JSON.stringify(newAdministrator)));
-    console.log(`Administrador '${wallet}' registrado por '${invokingMSP}'.`);
+    console.log(`Administrador '${wallet}' registrado por '${signer}'.`);
   }
 
   /**
@@ -147,7 +146,6 @@ export class AdminContract extends Contract {
     if (!(await signedByAdmin(ctx, message, signature, signer))) {
       throw new Error('Operación no autorizada');
     }
-    const invokingMSP = ctx.clientIdentity.getMSPID();
 
     const administratorAsBytes = await ctx.stub.getState(this.getAdminKey(wallet));
     if (!administratorAsBytes || administratorAsBytes.length === 0) {
@@ -158,7 +156,7 @@ export class AdminContract extends Contract {
     administrator.wallet = wallet;
 
     await ctx.stub.putState(this.getAdminKey(wallet), Buffer.from(JSON.stringify(administrator)));
-    console.log(`Administrador '${wallet}' actualizado por '${invokingMSP}'.`);
+    console.log(`Administrador '${wallet}' actualizado por '${signer}'.`);
   }
 
   /**

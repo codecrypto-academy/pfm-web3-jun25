@@ -3,6 +3,10 @@
 
 
 
+##############################
+### ADMINS REQUESTS
+##############################
+
 ### 1. Init admin
 POST {{SUPPLY_CHAIN_URL}}/init-admin
 Content-Type: application/json
@@ -62,7 +66,6 @@ Content-Type: application/json
 }
 
 
-
 ### 5. Get all admins
 POST {{SUPPLY_CHAIN_URL}}/get-all-admins
 Content-Type: application/json
@@ -74,7 +77,6 @@ Content-Type: application/json
 }
 
 
-
 ### 5.1. Get all admins by 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
 POST {{SUPPLY_CHAIN_URL}}/get-all-admins
 Content-Type: application/json
@@ -84,6 +86,7 @@ Content-Type: application/json
   "message": "This is a mock signature for API testing",
   "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
 }
+
 
 ### 6. Delete admin
 DELETE {{SUPPLY_CHAIN_URL}}/admin
@@ -110,30 +113,69 @@ Content-Type: application/json
 
 
 
+##############################
+### PRODUCERS REQUESTS
+##############################
 
-
-### Init producer
+### 1. Init producer
 POST {{SUPPLY_CHAIN_URL}}/init-producer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
 
 ### Create producer
 POST {{SUPPLY_CHAIN_URL}}/create-producer
 Content-Type: application/json
 
 {
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
   "wallet": "0x4567890123456789012345678901234567890123",
   "name": "Productor 4",
   "address": "Dirección 4",
   "phone": "1234567890",
   "email": "productor4@example.com",
-  "certification": {
-    "Nombre Certificación 1": "Valor Certificación 1",
-    "Nombre Certificación 2": "Valor Certificación 2",
-    "Nombre Certificación 3": "Valor Certificación 3"
-  }
+  "certifications": "{\"Nombre Certificación 1\":\"Valor Certificación 1\",\"Nombre Certificación 2\":\"Valor Certificación 2\",\"Nombre Certificación 3\":\"Valor Certificación 3\"}"
 }
+
+### Create producer
+POST {{SUPPLY_CHAIN_URL}}/create-producer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x5678901234567890123456789012345678901234",
+  "name": "Productor 5",
+  "address": "Dirección 5",
+  "phone": "1234567890",
+  "email": "productor5@example.com",
+  "certifications": "{\"Nombre Certificación 1\":\"Valor Certificación 1\",\"Nombre Certificación 2\":\"Valor Certificación 2\",\"Nombre Certificación 3\":\"Valor Certificación 3\"}"
+}
+
+
 
 ### Get producer
 GET {{SUPPLY_CHAIN_URL}}/producer/0x1234567890123456789012345678901234567890
+
+
+### Get all producers
+POST {{SUPPLY_CHAIN_URL}}/get-all-producers
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
 
 ### Delete producer
 DELETE {{SUPPLY_CHAIN_URL}}/producer/1

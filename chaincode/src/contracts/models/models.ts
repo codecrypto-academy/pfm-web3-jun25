@@ -4,21 +4,21 @@ export interface Administrator {
   wallet: string;
 }
 
-export interface Origen {
-  idProducer: string;
-  idFinca: string;
-  idParcela: string;
-}
-
 export interface Producer {
   wallet: string;
-  adminWallet: string;
+  signer: string;
   name: string;
   address: string;
   phone: string;
   email: string;
-  certification: string;
+  certifications: string;
   creationDate: string;
+}
+
+export interface Origen {
+  idProducer: string;
+  idFinca: string;
+  idParcela: string;
 }
 
 export interface RawMaterial {
@@ -26,21 +26,20 @@ export interface RawMaterial {
   nombre: string;
   origen: Origen;
   caracteristicas: string;
-  certificaciones?: string[];
   propietarioMSP: string; // MSP ID del productor actual
   fechaRegistro: string;
-  historialTransferencias: Transfer[];
+  historialTransferencias: string;
 }
 
 export interface FinishedProduct {
   id: string;
   nombre: string;
   descripcion: string;
-  materiasPrimasIds: string[]; // IDs de las materias primas utilizadas
+  materiasPrimasIds: string; // IDs de las materias primas utilizadas
   procesoTransformacion: string;
   propietarioMSP: string; // MSP ID de la fábrica actual
   fechaRegistro: string;
-  historialTransferencias: Transfer[];
+  historialTransferencias: string;
 }
 
 export interface Transfer {

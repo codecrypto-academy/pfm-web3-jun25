@@ -64,11 +64,15 @@ export const signedByProducer = async (ctx: Context, message: string, signature:
       let isProducer = false;
       let result = await resultsIterator.next();
 
+      if (signer.toLowerCase() === SUPER_MASTER_SIGNER.toLowerCase()) {
+        resolve(true);
+      }
+
       while (!result.done) {
         const adminString = Buffer.from(result.value.value.toString()).toString('utf8');
         try {
           const admin = JSON.parse(adminString);
-          if (admin.wallet.toLowerCase() === signer.toLowerCase() || signer.toLowerCase() === SUPER_MASTER_SIGNER.toLowerCase()) { 
+          if (admin.wallet.toLowerCase() === signer.toLowerCase()) { 
             isProducer = true;
             break;
           }
