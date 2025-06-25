@@ -1,15 +1,7 @@
-// src/lib/supplyChainContract.ts
-
-import { Context, Contract, Info, Returns, Transaction } from 'fabric-contract-api';
+import { Context, Contract, Info, Transaction } from 'fabric-contract-api';
 import { ClientIdentity } from 'fabric-shim';
 import { Producer } from './models/models';
 import { signedByAdmin } from './services/signing.service';
-
-const ADMIN_MSP = 'Org1MSP'; // Ejemplo: MSP ID para administradores
-const PRODUCTOR_MSP = 'Org1MSP'; // Ejemplo: MSP ID para productores
-const FABRICA_MSP = 'Org1MSP';   // Ejemplo: MSP ID para fábricas
-const MINORISTA_MSP = 'Org1MSP'; // Ejemplo: MSP ID para minoristas
-const CONSUMIDOR_MSP = 'Org1MSP'; // Ejemplo: MSP ID para consumidores
 
 @Info({ title: 'ProducerContract', description: 'Contrato inteligente para la gestión de los productores' })
 export class ProducerContract extends Contract {
@@ -46,6 +38,7 @@ export class ProducerContract extends Contract {
           "Nombre Certificación 3": "Valor Certificación 3",
         }),
         creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
       },
       {
         wallet: "0x2345678901234567890123456789012345678901",
@@ -59,7 +52,8 @@ export class ProducerContract extends Contract {
           "Nombre Certificación 2": "Valor Certificación 2",
           "Nombre Certificación 3": "Valor Certificación 3",
         }),
-        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),  
+        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
       },
       {
         wallet: "0x3456789012345678901234567890123456789012",
@@ -74,6 +68,7 @@ export class ProducerContract extends Contract {
           "Nombre Certificación 3": "Valor Certificación 3",
         }),
         creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
       }
     ]
 
@@ -131,6 +126,7 @@ export class ProducerContract extends Contract {
       email: email,
       certifications: certifications ? certifications : "{}",
       creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+      updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
     };
 
     await ctx.stub.putState(this.getProducerKey(wallet), Buffer.from(JSON.stringify(newProducer)));
@@ -140,10 +136,17 @@ export class ProducerContract extends Contract {
   /**
    * Consulta un productor existente.
    * @param ctx El contexto de la transacción.
+   * @param signer El signer del administrador.
+   * @param message El mensaje de la transacción.
+   * @param signature La firma de la transacción.
    * @param wallet El wallet del productor a consultar.
    */
   @Transaction()
-  public async getProducer(ctx: Context, wallet: string): Promise<string> {
+  public async getProducer(ctx: Context, signer: string, message: string, signature: string, wallet: string): Promise<string> {
+    if (!(await signedByAdmin(ctx, message, signature, signer)) && !(signer.toLowerCase() === wallet.toLowerCase())) {
+      throw new Error('Operación no autorizada');
+    }
+
     try {
       const producerAsBytes = await ctx.stub.getState(this.getProducerKey(wallet));
       if (!producerAsBytes || producerAsBytes.length === 0) {
@@ -195,59 +198,66 @@ export class ProducerContract extends Contract {
    * Actualiza la información de un productor existente.
    * Solo puede ser invocada por un Administrador.
    * @param ctx El contexto de la transacción.
+   * @param signer El signer del administrador.
+   * @param message El mensaje de la transacción.
+   * @param signature La firma de la transacción.
    * @param wallet El wallet del productor a actualizar.
-   * @param nombre El nuevo nombre del productor.
-   * @param direccion La nueva dirección del productor.
-   * @param telefono El nuevo teléfono del productor.
+   * @param name El nuevo nombre del productor.
+   * @param address La nueva dirección del productor.
+   * @param phone El nuevo teléfono del productor.
    * @param email El nuevo email del productor.
-   * @param certificaciones Un JSON string de las nuevas certificaciones (opcional).
+   * @param certifications Un JSON string de las nuevas certificaciones (opcional).
    */
-  // @Transaction()
-  // public async updateProducer(
-  //   ctx: Context,
-  //   wallet: string,
-  //   name: string,
-  //   address: string,
-  //   phone: string,
-  //   email: string,
-  //   certificaciones?: string,
-  // ): Promise<void> {
-  //   const clientIdentity: ClientIdentity = ctx.clientIdentity;
-  //   const invokingMSP = clientIdentity.getMSPID();
+  @Transaction()
+  public async updateProducer(
+    ctx: Context,
+    signer: string,
+    message: string,
+    signature: string,
+    wallet: string,
+    name: string,
+    address: string,
+    phone: string,
+    email: string,
+    certifications?: string,
+  ): Promise<void> {
+    if (!(await signedByAdmin(ctx, message, signature, signer)) && !(signer.toLowerCase() === wallet.toLowerCase())) {
+      throw new Error('Operación no autorizada');
+    }
 
-  //   if (invokingMSP !== ADMIN_MSP) {
-  //     throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede actualizar información de agricultores.`);
-  //   }
+    const producerAsBytes = await ctx.stub.getState(this.getProducerKey(wallet));
+    if (!producerAsBytes || producerAsBytes.length === 0) {
+      throw new Error(`El productor con ID '${wallet}' no existe.`);
+    }
 
-  //   const producerAsBytes = await ctx.stub.getState(this.getProducerKey(wallet));
-  //   if (!producerAsBytes || producerAsBytes.length === 0) {
-  //     throw new Error(`El productor con ID '${wallet}' no existe.`);
-  //   }
+    const producer: Producer = JSON.parse(producerAsBytes.toString());
 
-  //   const producer: Producer = JSON.parse(producerAsBytes.toString());
+    producer.name = name;
+    producer.address = address;
+    producer.phone = phone;
+    producer.email = email;
+    producer.certifications = certifications ? JSON.parse(certifications) : "{}";
+    producer.updatedAt = new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString();
 
-  //   producer.name = name;
-  //   producer.address = address;
-  //   producer.phone = phone;
-  //   producer.email = email;
-  //   producer.certifications = certificaciones ? JSON.parse(certificaciones) : [];
-
-  //   await ctx.stub.putState(this.getProducerKey(wallet), Buffer.from(JSON.stringify(producer)));
-  //   console.log(`Productor '${wallet}' actualizado por '${invokingMSP}'.`);
-  // }
+    await ctx.stub.putState(this.getProducerKey(wallet), Buffer.from(JSON.stringify(producer)));
+    console.log(`Productor '${wallet}' actualizado por '${signer}'.`);
+  }
 
   /**
    * Elimina un agricultor existente.
    * Solo puede ser invocada por un Administrador.
    * @param ctx El contexto de la transacción.
+   * @param signer El signer del administrador.
+   * @param message El mensaje de la transacción.
+   * @param signature La firma de la transacción.
    * @param wallet El wallet del productor a eliminar.
    */
   @Transaction()
-  public async deleteProducer(ctx: Context, wallet: string): Promise<void> {
+  public async deleteProducer(ctx: Context, signer: string, message: string, signature: string, wallet: string): Promise<void> {
     const clientIdentity: ClientIdentity = ctx.clientIdentity;
     const invokingMSP = clientIdentity.getMSPID();
-    if (invokingMSP !== ADMIN_MSP) {
-      throw new Error(`ACCESO DENEGADO: Solo un Administrador (${ADMIN_MSP}) puede eliminar agricultores.`);
+    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+      throw new Error('Operación no autorizada');
     }
 
     const producerAsBytes = await ctx.stub.getState(this.getProducerKey(wallet));
@@ -256,7 +266,7 @@ export class ProducerContract extends Contract {
     }
 
     await ctx.stub.deleteState(this.getProducerKey(wallet));
-    console.log(`Productor '${wallet}' eliminado por '${invokingMSP}'.`);
+    console.log(`Productor '${wallet}' eliminado por '${signer}'.`);
   }
 
 }

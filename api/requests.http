@@ -26,7 +26,9 @@ Content-Type: application/json
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
   "message": "This is a mock signature for API testing",
   "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
-  "wallet": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb"
+  "wallet": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "name": "Administrador 4BB",
+  "email": "admin4bb@example.com"
 }
 
 
@@ -35,10 +37,12 @@ POST {{SUPPLY_CHAIN_URL}}/create-admin
 Content-Type: application/json
 
 {
-  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D3",
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
   "message": "This is a mock signature for API testing",
-  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D3",
+  "name": "Administrador 4",
+  "email": "admin4@example.com"
 }
 
 
@@ -47,10 +51,10 @@ POST {{SUPPLY_CHAIN_URL}}/get-admin
 Content-Type: application/json
 
 {
-  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D1",
   "signer": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
   "message": "This is a mock signature for API testing",
-  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c"
+  "signature": "0xf987de7d9b796b60ea56eb9f0aca59f651bdc8617b1d46eea7716b32cd29940d2199cbbed056f9494135585dc285c21ffc473f1e386d0dd5a4aae784e5c402b61c",
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D1"
 }
 
 
@@ -59,10 +63,10 @@ POST {{SUPPLY_CHAIN_URL}}/get-admin
 Content-Type: application/json
 
 {
-  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D1",
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
   "message": "This is a mock signature for API testing",
-  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x23997E1562faB0815C9Bb15f06D48fD7079273D1"
 }
 
 
@@ -88,7 +92,21 @@ Content-Type: application/json
 }
 
 
-### 6. Delete admin
+### 6. Update admin by wallet 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
+PUT {{SUPPLY_CHAIN_URL}}/update-admin
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
+  "name": "Administrador 4BB Updated",
+  "email": "admin4bb@example.com"
+}
+
+
+### 7. Delete admin
 DELETE {{SUPPLY_CHAIN_URL}}/admin
 Content-Type: application/json
 
@@ -113,6 +131,7 @@ Content-Type: application/json
 
 
 
+
 ##############################
 ### PRODUCERS REQUESTS
 ##############################
@@ -128,7 +147,7 @@ Content-Type: application/json
 }
 
 
-### Create producer
+### 2. Create producer 0x4567890123456789012345678901234567890123
 POST {{SUPPLY_CHAIN_URL}}/create-producer
 Content-Type: application/json
 
@@ -144,7 +163,8 @@ Content-Type: application/json
   "certifications": "{\"Nombre Certificación 1\":\"Valor Certificación 1\",\"Nombre Certificación 2\":\"Valor Certificación 2\",\"Nombre Certificación 3\":\"Valor Certificación 3\"}"
 }
 
-### Create producer
+
+### 2.1. Create producer 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
 POST {{SUPPLY_CHAIN_URL}}/create-producer
 Content-Type: application/json
 
@@ -152,7 +172,7 @@ Content-Type: application/json
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
   "message": "This is a mock signature for API testing",
   "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
-  "wallet": "0x5678901234567890123456789012345678901234",
+  "wallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
   "name": "Productor 5",
   "address": "Dirección 5",
   "phone": "1234567890",
@@ -161,12 +181,31 @@ Content-Type: application/json
 }
 
 
+### 3. Get producer by wallet
+POST {{SUPPLY_CHAIN_URL}}/get-producer
+Content-Type: application/json
 
-### Get producer
-GET {{SUPPLY_CHAIN_URL}}/producer/0x1234567890123456789012345678901234567890
+{
+  "wallet": "0x3456789012345678901234567890123456789012",
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
 
 
-### Get all producers
+### 3.1 Get producer by wallet
+POST {{SUPPLY_CHAIN_URL}}/get-producer
+Content-Type: application/json
+
+{
+  "wallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x96cbc96b268114c7e8fb47f89353e9398e170f3e7d90d5dfdad05e536fcca5891160e5f505517e57d4fb97e28beb34a67f8e9f5c416ed8130f91fbfa315bb69f1c"
+}
+
+
+### 4. Get all producers
 POST {{SUPPLY_CHAIN_URL}}/get-all-producers
 Content-Type: application/json
 
@@ -177,8 +216,37 @@ Content-Type: application/json
 }
 
 
-### Delete producer
-DELETE {{SUPPLY_CHAIN_URL}}/producer/1
+### 5. Update producer
+PUT {{SUPPLY_CHAIN_URL}}/update-producer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "name": "Productor 55",
+  "address": "Dirección 55",
+  "phone": "1234567890",
+  "email": "productor55@example.com",
+  "certifications": "{\"Nombre Certificación 1\":\"Valor Certificación 551\",\"Nombre Certificación 2\":\"Valor Certificación 552\",\"Nombre Certificación 3\":\"Valor Certificación 553\"}"
+}
+
+
+### 6. Delete producer
+DELETE {{SUPPLY_CHAIN_URL}}/delete-producer
+Content-Type: application/json
+
+{
+  "wallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+
+
+
 
 
 

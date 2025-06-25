@@ -9,45 +9,46 @@ export const verifySignature = async (message: string, signature: string, signer
   return recoveredAddress.toLowerCase() === signer.toLowerCase();
 }
 
-export const signedByAdmin = async (ctx: Context, message: string, signature: string, signer: string): Promise<boolean> => {
+export const signedByAdmin = async (ctx: Context, signer: string, message: string, signature: string): Promise<boolean> => {
   return new Promise(async (resolve, reject) => {
     const messageHash = ethers.hashMessage(message);
     const recoveredAddress = ethers.recoverAddress(messageHash, signature);
     if (recoveredAddress.toLowerCase() === signer.toLowerCase()) {
-      const startKey = 'admin:';
-      const endKey = 'admin:~';
-
-      const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
-
-      let isAdmin = false;
-      let result = await resultsIterator.next();
-
       if (signer.toLowerCase() === SUPER_MASTER_SIGNER.toLowerCase()) {
         resolve(true);
-      }
-
-      while (!result.done) {
-        const adminString = Buffer.from(result.value.value.toString()).toString('utf8');
-        try {
-          const admin = JSON.parse(adminString);
-          if (admin.wallet.toLowerCase() === signer.toLowerCase()) { 
-            isAdmin = true;
+      } else {
+        const startKey = 'admin:';
+        const endKey = 'admin:~';
+  
+        const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
+  
+        let isAdmin = false;
+        let result = await resultsIterator.next();
+  
+        while (!result.done) {
+          const adminString = Buffer.from(result.value.value.toString()).toString('utf8');
+          try {
+            const admin = JSON.parse(adminString);
+            if (admin.wallet.toLowerCase() === signer.toLowerCase()) { 
+              isAdmin = true;
+              break;
+            }
+          } catch (error) {
+            console.log(`Error parsing admin: ${error}`);
+            isAdmin = false;
             break;
           }
-        } catch (error) {
-          console.log(`Error parsing admin: ${error}`);
-          isAdmin = false;
-          break;
+          result = await resultsIterator.next();
         }
-        result = await resultsIterator.next();
+  
+        await resultsIterator.close();
+  
+        resolve(isAdmin);
       }
-
-      await resultsIterator.close();
-
-      resolve(isAdmin);
+    } else {
+      console.log('La firma no es válida');
+      resolve(false);
     }
-    console.log('La firma no es válida');
-    resolve(false);
   })
 }
 
@@ -56,39 +57,40 @@ export const signedByProducer = async (ctx: Context, message: string, signature:
     const messageHash = ethers.hashMessage(message);
     const recoveredAddress = ethers.recoverAddress(messageHash, signature);
     if (recoveredAddress.toLowerCase() === signer.toLowerCase()) {
-      const startKey = 'producer:';
-      const endKey = 'producer:~';
-
-      const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
-
-      let isProducer = false;
-      let result = await resultsIterator.next();
-
       if (signer.toLowerCase() === SUPER_MASTER_SIGNER.toLowerCase()) {
         resolve(true);
-      }
-
-      while (!result.done) {
-        const adminString = Buffer.from(result.value.value.toString()).toString('utf8');
-        try {
-          const admin = JSON.parse(adminString);
-          if (admin.wallet.toLowerCase() === signer.toLowerCase()) { 
-            isProducer = true;
+      } else {
+        const startKey = 'producer:';
+        const endKey = 'producer:~';
+  
+        const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
+  
+        let isProducer = false;
+        let result = await resultsIterator.next();
+  
+        while (!result.done) {
+          const producerString = Buffer.from(result.value.value.toString()).toString('utf8');
+          try {
+            const producer = JSON.parse(producerString);
+            if (producer.wallet.toLowerCase() === signer.toLowerCase()) { 
+              isProducer = true;
+              break;
+            }
+          } catch (error) {
+            console.log(`Error parsing producer: ${error}`);
+            isProducer = false;
             break;
           }
-        } catch (error) {
-          console.log(`Error parsing admin: ${error}`);
-          isProducer = false;
-          break;
+          result = await resultsIterator.next();
         }
-        result = await resultsIterator.next();
+  
+        await resultsIterator.close();
+  
+        resolve(isProducer);
       }
-
-      await resultsIterator.close();
-
-      resolve(isProducer);
+    } else {
+      console.log('La firma no es válida');
+      resolve(false);
     }
-    console.log('La firma no es válida');
-    resolve(false);
   })
 }

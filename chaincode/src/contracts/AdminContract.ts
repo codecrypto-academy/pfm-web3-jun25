@@ -17,20 +17,35 @@ export class AdminContract extends Contract {
   @Transaction()
   public async InitLedger(ctx: Context, signer: string, message: string, signature: string): Promise<void> {
 
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
     // Inicializar el ledger
     const admins: Administrator[] = [
       {
-        wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D0"
+        signer: signer,
+        wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+        name: "Administrador 1",
+        email: "admin1@example.com",
+        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString()
       },
       {
-        wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D1"
+        signer: signer,
+        wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D1",
+        name: "Administrador 2",
+        email: "admin2@example.com",
+        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString()
       },
       {
-        wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D2"
+        signer: signer,
+        wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D2",
+        name: "Administrador 3",
+        email: "admin3@example.com",
+        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString()
       }
     ];
 
@@ -51,10 +66,12 @@ export class AdminContract extends Contract {
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
    * @param wallet La wallet del administrador.
+   * @param name El nombre del administrador.
+   * @param email El email del administrador.
    */
   @Transaction()
-  public async createAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+  public async createAdministrator(ctx: Context, signer: string, message: string, signature: string, wallet: string, name: string, email: string): Promise<void> {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -64,7 +81,12 @@ export class AdminContract extends Contract {
     }
 
     const newAdministrator: Administrator = {
-      wallet
+      signer,
+      wallet,
+      name,
+      email,
+      creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+      updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString()
     };
 
     await ctx.stub.putState(this.getAdminKey(wallet), Buffer.from(JSON.stringify(newAdministrator)));
@@ -82,7 +104,7 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async getAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<string> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -103,7 +125,7 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async getAllAdministrators(ctx: Context, signer: string, message: string, signature: string): Promise<Administrator[]> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -136,14 +158,16 @@ export class AdminContract extends Contract {
    * Actualiza los datos de un administrador.
    * Solo puede ser invocada por un Administrador.
    * @param ctx El contexto de la transacción.
-   * @param wallet La wallet del administrador.
    * @param signer El signer del administrador.
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
+   * @param wallet La wallet del administrador.
+   * @param name El nombre del administrador.
+   * @param email El email del administrador.
    */
   @Transaction()
-  public async updateAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+  public async updateAdministrator(ctx: Context, signer: string, message: string, signature: string, wallet: string, name: string, email: string): Promise<void> {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -153,7 +177,11 @@ export class AdminContract extends Contract {
     }
 
     const administrator: Administrator = JSON.parse(administratorAsBytes.toString());
-    administrator.wallet = wallet;
+    
+    administrator.signer = signer;
+    administrator.name = name;
+    administrator.email = email;
+    administrator.updatedAt = new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString();
 
     await ctx.stub.putState(this.getAdminKey(wallet), Buffer.from(JSON.stringify(administrator)));
     console.log(`Administrador '${wallet}' actualizado por '${signer}'.`);
@@ -170,7 +198,7 @@ export class AdminContract extends Contract {
    */
   @Transaction()
   public async deleteAdministrator(ctx: Context, wallet: string, signer: string, message: string, signature: string): Promise<void> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
     const invokingMSP = ctx.clientIdentity.getMSPID();

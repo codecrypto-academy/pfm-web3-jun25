@@ -24,7 +24,7 @@ router.post('/init-admin', async (req, res) => {
 router.post('/create-admin', async (req, res) => {
   try {
     const AdminContract = await getContract("AdminContract");
-    const result = await AdminContract.submitTransaction("createAdministrator", req.body.wallet, req.body.signer, req.body.message, req.body.signature);
+    const result = await AdminContract.submitTransaction("createAdministrator", req.body.signer, req.body.message, req.body.signature, req.body.wallet, req.body.name, req.body.email);
     console.log(`Admin ${req.body.wallet} created`);
     res.send(`Admin ${req.body.wallet} created`);
   } catch (error: any) {
@@ -63,6 +63,24 @@ router.post('/get-all-admins', async (req, res) => {
     const result = await AdminContract.submitTransaction("getAllAdministrators", req.body.signer, req.body.message, req.body.signature);
     console.log(Buffer.from(result).toString('utf-8'));
     res.send(Buffer.from(result).toString('utf-8'));
+  } catch (error: any) {
+    if (error.details) {
+      console.log(`${error.details[0].message}`);
+      res.status(500).send(error.details[0].message);
+    } else {
+      console.log(`${error.message}`);
+      res.status(500).send(error.message);
+    }
+  }
+});
+
+// Update admin by wallet
+router.put('/update-admin', async (req, res) => {
+  try {
+    const AdminContract = await getContract("AdminContract");
+    const result = await AdminContract.submitTransaction("updateAdministrator", req.body.signer, req.body.message, req.body.signature, req.body.wallet, req.body.name, req.body.email);
+    console.log(`Admin ${req.body.wallet} updated`);
+    res.send(`Admin ${req.body.wallet} updated`);
   } catch (error: any) {
     if (error.details) {
       console.log(`${error.details[0].message}`);
