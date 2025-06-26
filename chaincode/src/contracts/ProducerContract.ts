@@ -20,7 +20,7 @@ export class ProducerContract extends Contract {
    */
   @Transaction()
   public async InitLedger(ctx: Context, signer: string, message: string, signature: string): Promise<void> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -108,7 +108,7 @@ export class ProducerContract extends Contract {
     email: string,
     certifications: string,
   ): Promise<void> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -143,7 +143,7 @@ export class ProducerContract extends Contract {
    */
   @Transaction()
   public async getProducer(ctx: Context, signer: string, message: string, signature: string, wallet: string): Promise<string> {
-    if (!(await signedByAdmin(ctx, message, signature, signer)) && !(signer.toLowerCase() === wallet.toLowerCase())) {
+    if (!(await signedByAdmin(ctx, signer, message, signature)) && !(signer.toLowerCase() === wallet.toLowerCase())) {
       throw new Error('Operación no autorizada');
     }
 
@@ -168,7 +168,7 @@ export class ProducerContract extends Contract {
    */
   @Transaction()
   public async getAllProducers(ctx: Context, signer: string, message: string, signature: string): Promise<Producer[]> {
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
@@ -221,7 +221,7 @@ export class ProducerContract extends Contract {
     email: string,
     certifications?: string,
   ): Promise<void> {
-    if (!(await signedByAdmin(ctx, message, signature, signer)) && !(signer.toLowerCase() === wallet.toLowerCase())) {
+    if (!(await signedByAdmin(ctx, signer, message, signature)) && !(signer.toLowerCase() === wallet.toLowerCase())) {
       throw new Error('Operación no autorizada');
     }
 
@@ -256,7 +256,7 @@ export class ProducerContract extends Contract {
   public async deleteProducer(ctx: Context, signer: string, message: string, signature: string, wallet: string): Promise<void> {
     const clientIdentity: ClientIdentity = ctx.clientIdentity;
     const invokingMSP = clientIdentity.getMSPID();
-    if (!(await signedByAdmin(ctx, message, signature, signer))) {
+    if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
