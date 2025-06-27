@@ -5,6 +5,7 @@ import pingRouter from './routes/ping.router';
 import producerRouter from './routes/producer.router';
 import adminRouter from './routes/admin.router';
 import factoryRouter from './routes/factory.router';
+import transferToFactoryRouter from './routes/transfertofactory.router';
 import { signMessage } from './services/signing.service';
 
 const PORT = process.env.PORT || 5551;
@@ -29,6 +30,7 @@ app.use('', pingRouter);
 app.use('/supply-chain', producerRouter);
 app.use('/supply-chain', adminRouter);
 app.use('/supply-chain', factoryRouter);
+app.use('/supply-chain', transferToFactoryRouter);
 
 app.get('/', (req, res) => {
     res.send('PFM Web 3.0 - Hyperledger Fabric');

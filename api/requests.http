@@ -330,9 +330,142 @@ Content-Type: application/json
 
 
 
+##############################
+### TRANSFER TO FACTORY REQUESTS
+##############################
 
+### 1. Init transfer to factory ledger
+POST {{SUPPLY_CHAIN_URL}}/init-transfer-to-factory
+Content-Type: application/json
 
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
 
+### 2. Create transfer
+POST {{SUPPLY_CHAIN_URL}}/create-transfer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "producerWallet": "0x1234567890123456789012345678901234567890",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "quantity": 250,
+  "unit": "kg"
+}
+
+### 2.1. Create transfer from producer to factory
+POST {{SUPPLY_CHAIN_URL}}/create-transfer
+Content-Type: application/json
+
+{
+  "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x96cbc96b268114c7e8fb47f89353e9398e170f3e7d90d5dfdad05e536fcca5891160e5f505517e57d4fb97e28beb34a67f8e9f5c416ed8130f91fbfa315bb69f1c",
+  "producerWallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "factoryWallet": "0x6789012345678901234567890123456789012345",
+  "quantity": 300,
+  "unit": "kg"
+}
+
+### 3. Get transfer by key
+POST {{SUPPLY_CHAIN_URL}}/get-transfer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "producerWallet": "0x1234567890123456789012345678901234567890",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "timestamp": "1704067200"
+}
+
+### 4. Get all transfers
+POST {{SUPPLY_CHAIN_URL}}/get-all-transfers
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 5. Get transfers by producer
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-producer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "producerWallet": "0x1234567890123456789012345678901234567890"
+}
+
+### 5.1. Get transfers by producer (as producer)
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-producer
+Content-Type: application/json
+
+{
+  "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x96cbc96b268114c7e8fb47f89353e9398e170f3e7d90d5dfdad05e536fcca5891160e5f505517e57d4fb97e28beb34a67f8e9f5c416ed8130f91fbfa315bb69f1c",
+  "producerWallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+}
+
+### 6. Get transfers by factory
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-factory
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123"
+}
+
+### 6.1. Get transfers by factory (as factory)
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-factory
+Content-Type: application/json
+
+{
+  "signer": "0x6789012345678901234567890123456789012345",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x6789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901",
+  "factoryWallet": "0x6789012345678901234567890123456789012345"
+}
+
+### 7. Update transfer
+PUT {{SUPPLY_CHAIN_URL}}/update-transfer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "producerWallet": "0x1234567890123456789012345678901234567890",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "timestamp": "1704067200",
+  "quantity": 275,
+  "unit": "kg"
+}
+
+### 8. Delete transfer
+DELETE {{SUPPLY_CHAIN_URL}}/delete-transfer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "producerWallet": "0x2345678901234567890123456789012345678901",
+  "factoryWallet": "0x5678901234567890123456789012345678901234",
+  "timestamp": "1704067200"
+}
 
 ### Ping
 GET {{BASE_URL}}/ping

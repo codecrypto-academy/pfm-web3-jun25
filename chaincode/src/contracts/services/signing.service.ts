@@ -3,7 +3,7 @@ import { ethers } from "ethers";
 
 const SUPER_MASTER_SIGNER = "0x23997E1562faB0815C9Bb15f06D48fD7079273D0";
 
-export const verifySignature = async (message: string, signature: string, signer: string): Promise<boolean> => {
+export const verifySignature = async (message: string, signer: string, signature: string): Promise<boolean> => {
   const messageHash = ethers.hashMessage(message);
   const recoveredAddress = ethers.recoverAddress(messageHash, signature);
   return recoveredAddress.toLowerCase() === signer.toLowerCase();
@@ -52,7 +52,7 @@ export const signedByAdmin = async (ctx: Context, signer: string, message: strin
   })
 }
 
-export const signedByProducer = async (ctx: Context, message: string, signature: string, signer: string): Promise<boolean> => {
+export const signedByProducer = async (ctx: Context, signer: string,  message: string, signature: string): Promise<boolean> => {
   return new Promise(async (resolve, reject) => {
     const messageHash = ethers.hashMessage(message);
     const recoveredAddress = ethers.recoverAddress(messageHash, signature);
@@ -94,3 +94,90 @@ export const signedByProducer = async (ctx: Context, message: string, signature:
     }
   })
 }
+
+export const signedByFactory = async (ctx: Context, signer: string, message: string, signature: string): Promise<boolean> => {
+  return new Promise(async (resolve, reject) => {
+    const messageHash = ethers.hashMessage(message);
+    const recoveredAddress = ethers.recoverAddress(messageHash, signature);
+    if (recoveredAddress.toLowerCase() === signer.toLowerCase()) {
+      if (signer.toLowerCase() === SUPER_MASTER_SIGNER.toLowerCase()) {
+        resolve(true);
+      } else {
+        const startKey = 'factory:';
+        const endKey = 'factory:~';
+  
+        const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
+  
+        let isFactory = false;
+        let result = await resultsIterator.next();
+  
+        while (!result.done) {
+          const factoryString = Buffer.from(result.value.value.toString()).toString('utf8');
+          try {
+            const factory = JSON.parse(factoryString);
+            if (factory.wallet.toLowerCase() === signer.toLowerCase()) { 
+              isFactory = true;
+              break;
+            }
+          } catch (error) {
+            console.log(`Error parsing factory: ${error}`);
+            isFactory = false;
+            break;
+          }
+          result = await resultsIterator.next();
+        }
+  
+        await resultsIterator.close();
+  
+        resolve(isFactory);
+      }
+    } else {
+      console.log('La firma no es válida');
+      resolve(false);
+    }
+  })
+}
+
+export const signedByDistributor = async (ctx: Context, signer: string, message: string, signature: string): Promise<boolean> => {
+  return new Promise(async (resolve, reject) => {
+    const messageHash = ethers.hashMessage(message);
+    const recoveredAddress = ethers.recoverAddress(messageHash, signature);
+    if (recoveredAddress.toLowerCase() === signer.toLowerCase()) {
+      if (signer.toLowerCase() === SUPER_MASTER_SIGNER.toLowerCase()) {
+        resolve(true);
+      } else {
+        const startKey = 'distributor:';
+        const endKey = 'distributor:~';
+  
+        const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
+  
+        let isDistributor = false;
+        let result = await resultsIterator.next();
+  
+        while (!result.done) {
+          const distributorString = Buffer.from(result.value.value.toString()).toString('utf8');
+          try {
+            const distributor = JSON.parse(distributorString);
+            if (distributor.wallet.toLowerCase() === signer.toLowerCase()) { 
+              isDistributor = true;
+              break;
+            }
+          } catch (error) {
+            console.log(`Error parsing distributor: ${error}`);
+            isDistributor = false;
+            break;
+          }
+          result = await resultsIterator.next();
+        }
+  
+        await resultsIterator.close();
+  
+        resolve(isDistributor);
+      }
+    } else {
+      console.log('La firma no es válida');
+      resolve(false);
+    }
+  })
+}
+
