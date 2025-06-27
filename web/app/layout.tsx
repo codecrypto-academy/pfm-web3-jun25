@@ -4,6 +4,7 @@ import { Link } from "@heroui/link";
 import clsx from "clsx";
 
 import { Providers } from "./providers";
+import { WalletGuard } from "@/components/wallet-guard";
 
 import { siteConfig } from "@/config/site";
 import { fontSans } from "@/config/fonts";

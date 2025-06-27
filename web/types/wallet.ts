@@ -8,7 +8,7 @@ export interface WalletState {
 
 export interface WalletContextType extends WalletState {
   connect: () => Promise<void>;
-  disconnect: () => void;
+  disconnect: () => Promise<void>;
   switchNetwork: (chainId: number) => Promise<void>;
 }
 
@@ -21,6 +21,7 @@ declare global {
       removeListener: (eventName: string, handler: (...args: any[]) => void) => void;
       selectedAddress: string | null;
       chainId: string | null;
+      disconnect?: () => Promise<void>;
     };
   }
 } 

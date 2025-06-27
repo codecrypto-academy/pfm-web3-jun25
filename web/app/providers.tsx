@@ -7,6 +7,7 @@ import { HeroUIProvider } from "@heroui/system";
 import { useRouter } from "next/navigation";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { WalletProvider } from "@/contexts/wallet-context";
+import { NotificationProvider } from "@/contexts/notification-context";
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -27,9 +28,11 @@ export function Providers({ children, themeProps }: ProvidersProps) {
   return (
     <HeroUIProvider navigate={router.push}>
       <NextThemesProvider {...themeProps}>
-        <WalletProvider>
-          {children}
-        </WalletProvider>
+        <NotificationProvider>
+          <WalletProvider>
+            {children}
+          </WalletProvider>
+        </NotificationProvider>
       </NextThemesProvider>
     </HeroUIProvider>
   );

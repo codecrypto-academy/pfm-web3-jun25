@@ -13,7 +13,7 @@ export default function WalletDemoPage() {
       <div className="text-center">
         <h1 className="text-4xl font-bold mb-4">Demo de Wallet Web3</h1>
         <p className="text-lg text-default-600 mb-8">
-          Conecta tu wallet de MetaMask para interactuar con la blockchain
+          Esta página siempre es accesible para probar la funcionalidad del wallet
         </p>
       </div>
 
@@ -78,6 +78,7 @@ export default function WalletDemoPage() {
                 <li>Interfaz responsive con HeroUI</li>
                 <li>Contexto global para el estado del wallet</li>
                 <li>Tipos TypeScript completos</li>
+                <li>Protección de rutas con WalletGuard</li>
               </ul>
             </div>
             
@@ -88,6 +89,16 @@ export default function WalletDemoPage() {
                 <li>Sepolia Testnet (Chain ID: 11155111)</li>
                 <li>Polygon (Chain ID: 137)</li>
                 <li>Mumbai Testnet (Chain ID: 80001)</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-2">Protección de rutas:</h3>
+              <ul className="text-sm text-default-600 list-disc list-inside space-y-1">
+                <li>Todas las páginas principales requieren wallet conectado</li>
+                <li>Esta página de demo es siempre accesible</li>
+                <li>Interfaz de conexión automática en todas las rutas protegidas</li>
+                <li>Estados de carga y manejo de errores</li>
               </ul>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
+import { useNotification } from '@/contexts/notification-context';
 import { WalletState, WalletContextType } from '@/types/wallet';
 
 export const useWallet = (): WalletContextType => {
@@ -12,6 +13,8 @@ export const useWallet = (): WalletContextType => {
     chainId: null,
     balance: null,
   });
+
+  const { showNotification } = useNotification();
 
   const checkIfWalletIsConnected = useCallback(async () => {
     try {
@@ -39,7 +42,7 @@ export const useWallet = (): WalletContextType => {
 
   const connect = useCallback(async () => {
     if (typeof window === 'undefined' || !window.ethereum) {
-      alert('Por favor instala MetaMask para continuar');
+      showNotification('Por favor instala MetaMask para continuar', 'error');
       return;
     }
 
@@ -61,21 +64,54 @@ export const useWallet = (): WalletContextType => {
         chainId: parseInt(chainId, 16),
         balance: ethers.formatEther(balance),
       });
+
+      showNotification('Wallet conectado exitosamente', 'success');
     } catch (error) {
       console.error('Error connecting wallet:', error);
       setState(prev => ({ ...prev, isConnecting: false }));
       
       if (error instanceof Error) {
         if (error.message.includes('User rejected')) {
-          alert('Conexión cancelada por el usuario');
+          showNotification('Conexión cancelada por el usuario', 'warning');
         } else {
-          alert('Error al conectar wallet: ' + error.message);
+          showNotification('Error al conectar wallet: ' + error.message, 'error');
         }
       }
     }
-  }, []);
+  }, [showNotification]);
 
-  const disconnect = useCallback(() => {
+  const disconnect = useCallback(async () => {
+    try {
+      if (typeof window !== 'undefined' && window.ethereum) {
+        // Método 1: Intentar revocar permisos (funciona en algunas versiones de MetaMask)
+        try {
+          await window.ethereum.request({
+            method: 'wallet_revokePermissions',
+            params: [{ eth_accounts: {} }]
+          });
+          showNotification('Permisos de MetaMask revocados', 'success');
+        } catch (error) {
+          console.log('No se pudieron revocar permisos de MetaMask:', error);
+        }
+
+        // Método 2: Intentar desconectar usando el método de desconexión
+        try {
+          if (window.ethereum.disconnect) {
+            await window.ethereum.disconnect();
+            showNotification('MetaMask desconectado', 'success');
+          }
+        } catch (error) {
+          console.log('MetaMask no soporta desconexión directa:', error);
+        }
+
+        // Método 3: Limpiar el estado de la aplicación
+        // Esto es lo que siempre hacemos para asegurar que la app sepa que está desconectada
+      }
+    } catch (error) {
+      console.log('Error al intentar desconectar de MetaMask:', error);
+    }
+
+    // Siempre limpiar el estado local
     setState({
       address: null,
       isConnected: false,
@@ -83,11 +119,13 @@ export const useWallet = (): WalletContextType => {
       chainId: null,
       balance: null,
     });
-  }, []);
+    
+    showNotification('Wallet desconectado de la aplicación', 'warning');
+  }, [showNotification]);
 
   const switchNetwork = useCallback(async (chainId: number) => {
     if (typeof window === 'undefined' || !window.ethereum) {
-      alert('MetaMask no está disponible');
+      showNotification('MetaMask no está disponible', 'error');
       return;
     }
 
@@ -96,11 +134,12 @@ export const useWallet = (): WalletContextType => {
         method: 'wallet_switchEthereumChain',
         params: [{ chainId: `0x${chainId.toString(16)}` }],
       });
+      showNotification('Red cambiada exitosamente', 'success');
     } catch (error) {
       console.error('Error switching network:', error);
-      alert('Error al cambiar de red');
+      showNotification('Error al cambiar de red', 'error');
     }
-  }, []);
+  }, [showNotification]);
 
   useEffect(() => {
     checkIfWalletIsConnected();
@@ -108,7 +147,15 @@ export const useWallet = (): WalletContextType => {
     if (typeof window !== 'undefined' && window.ethereum) {
       const handleAccountsChanged = (accounts: string[]) => {
         if (accounts.length === 0) {
-          disconnect();
+          // Si no hay cuentas, el usuario se desconectó de MetaMask
+          setState({
+            address: null,
+            isConnected: false,
+            isConnecting: false,
+            chainId: null,
+            balance: null,
+          });
+          showNotification('MetaMask desconectado', 'warning');
         } else {
           checkIfWalletIsConnected();
         }
@@ -116,6 +163,7 @@ export const useWallet = (): WalletContextType => {
 
       const handleChainChanged = () => {
         checkIfWalletIsConnected();
+        showNotification('Red cambiada', 'success');
       };
 
       window.ethereum.on('accountsChanged', handleAccountsChanged);
@@ -126,7 +174,7 @@ export const useWallet = (): WalletContextType => {
         window.ethereum?.removeListener('chainChanged', handleChainChanged);
       };
     }
-  }, [checkIfWalletIsConnected, disconnect]);
+  }, [checkIfWalletIsConnected, showNotification]);
 
   return {
     ...state,
