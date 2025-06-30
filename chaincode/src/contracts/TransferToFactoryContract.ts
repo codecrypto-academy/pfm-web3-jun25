@@ -24,6 +24,9 @@ export class TransferToFactoryContract extends Contract {
     }
 
     const timestamp = ctx.stub.getTxTimestamp().seconds.toNumber();
+    // Timestamp específico para 26/05/2025 a las 12:00:00 (UTC)
+    const timestampExample = new Date("2025-06-26T09:15:00Z").getTime() / 1000; // 26/06/2025 12:00:00 UTC
+    const timestampExample2 = new Date("2025-06-26T10:15:00Z").getTime() / 1000; // 26/06/2025 12:00:00 UTC
     const transfers: TransferToFactory[] = [
       {
         signer: signer,
@@ -31,8 +34,8 @@ export class TransferToFactoryContract extends Contract {
         factoryWallet: "0x4567890123456789012345678901234567890123",
         quantity: 100,
         unit: "kg",
-        creationDate: new Date(timestamp * 1000).toISOString(),
-        updatedAt: new Date(timestamp * 1000).toISOString(),
+        creationDate: new Date(timestampExample * 1000).toISOString(),
+        updatedAt: new Date(timestampExample * 1000).toISOString(),
       },
       {
         signer: signer,
@@ -51,6 +54,15 @@ export class TransferToFactoryContract extends Contract {
         unit: "kg",
         creationDate: new Date(timestamp * 1000).toISOString(),
         updatedAt: new Date(timestamp * 1000).toISOString(),
+      },
+      {
+        signer: signer,
+        producerWallet: "0x1234567890123456789012345678901234567890",
+        factoryWallet: "0x4567890123456789012345678901234567890123",
+        quantity: 125,
+        unit: "kg",
+        creationDate: new Date(timestampExample2 * 1000).toISOString(),
+        updatedAt: new Date(timestampExample2 * 1000).toISOString(),
       }
     ]
 
@@ -114,30 +126,100 @@ export class TransferToFactoryContract extends Contract {
   }
 
   /**
-   * Consulta una transferencia específica.
+   * Consulta todas las transferencias entre un productor y una fábrica específicos.
    * @param ctx El contexto de la transacción.
    * @param signer El signer del administrador o productor.
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
    * @param producerWallet La wallet del productor.
    * @param factoryWallet La wallet de la fábrica.
-   * @param timestamp El timestamp de la transferencia.
    */
   @Transaction()
-  public async getTransfer(ctx: Context, signer: string, message: string, signature: string, producerWallet: string, factoryWallet: string, timestamp: string): Promise<string> {
+  public async getTransfersByProducerAndFactory(ctx: Context, signer: string, message: string, signature: string, producerWallet: string, factoryWallet: string): Promise<TransferToFactory[]> {
     if (!(await signedByAdmin(ctx, signer, message, signature)) && !(signer.toLowerCase() === producerWallet.toLowerCase())) {
       throw new Error('Operación no autorizada');
     }
 
     try {
-      const transferKey = this.getTransferKey(producerWallet, factoryWallet, timestamp);
-      const transferAsBytes = await ctx.stub.getState(transferKey);
-      if (!transferAsBytes || transferAsBytes.length === 0) {
-        throw new Error(`La transferencia con key '${transferKey}' no existe.`);
+      const startKey = `trFactory:${producerWallet}:${factoryWallet}:`;
+      const endKey = `trFactory:${producerWallet}:${factoryWallet}:~`;
+
+      const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
+      const allResults: TransferToFactory[] = [];
+      let result = await resultsIterator.next();
+      
+      while (!result.done) {
+        const transferString = Buffer.from(result.value.value.toString()).toString('utf8');
+        let transfer: TransferToFactory;
+        try {
+          transfer = JSON.parse(transferString);
+          allResults.push(transfer);
+        } catch (error) {
+          console.log(`Error parsing transfer: ${error}`);
+        }
+        result = await resultsIterator.next();
       }
-      return transferAsBytes.toString();
+
+      await resultsIterator.close();
+      return allResults;
     } catch (error) {
-      throw new Error(`Error al consultar la transferencia: ${error}`);
+      throw new Error(`Error al consultar las transferencias: ${error}`);
+    }
+  }
+
+  /**
+   * Consulta todas las transferencias entre un productor y una fábrica específicos para un día determinado.
+   * @param ctx El contexto de la transacción.
+   * @param signer El signer del administrador o productor.
+   * @param message El mensaje de la transacción.
+   * @param signature La firma de la transacción.
+   * @param producerWallet La wallet del productor.
+   * @param factoryWallet La wallet de la fábrica.
+   * @param date La fecha en formato ISO string (YYYY-MM-DD).
+   */
+  @Transaction()
+  public async getTransfersByProducerFactoryAndDay(ctx: Context, signer: string, message: string, signature: string, producerWallet: string, factoryWallet: string, date: string): Promise<TransferToFactory[]> {
+    if (!(await signedByAdmin(ctx, signer, message, signature)) && !(signer.toLowerCase() === producerWallet.toLowerCase())) {
+      throw new Error('Operación no autorizada');
+    }
+
+    try {
+      // Validar formato de fecha
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(date)) {
+        throw new Error('Formato de fecha inválido. Use YYYY-MM-DD');
+      }
+
+      const startKey = `trFactory:${producerWallet}:${factoryWallet}:`;
+      const endKey = `trFactory:${producerWallet}:${factoryWallet}:~`;
+
+      const resultsIterator = await ctx.stub.getStateByRange(startKey, endKey);
+      const allResults: TransferToFactory[] = [];
+      let result = await resultsIterator.next();
+      
+      while (!result.done) {
+        const transferString = Buffer.from(result.value.value.toString()).toString('utf8');
+        let transfer: TransferToFactory;
+        try {
+          transfer = JSON.parse(transferString);
+          
+          // Filtrar por fecha
+          const transferDate = new Date(transfer.creationDate);
+          const transferDateString = transferDate.toISOString().split('T')[0]; // Obtener solo YYYY-MM-DD
+          
+          if (transferDateString === date) {
+            allResults.push(transfer);
+          }
+        } catch (error) {
+          console.log(`Error parsing transfer: ${error}`);
+        }
+        result = await resultsIterator.next();
+      }
+
+      await resultsIterator.close();
+      return allResults;
+    } catch (error) {
+      throw new Error(`Error al consultar las transferencias: ${error}`);
     }
   }
 

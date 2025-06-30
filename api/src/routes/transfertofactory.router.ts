@@ -38,11 +38,11 @@ router.post('/create-transfer', async (req, res) => {
   }
 });
 
-// Get transfer by key
-router.post('/get-transfer', async (req, res) => {
+// Get transfer by producer and factory
+router.post('/get-transfer-by-producer-factory', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
-    const result = await TransferToFactoryContract.submitTransaction("getTransfer", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet, req.body.timestamp);
+    const result = await TransferToFactoryContract.submitTransaction("getTransfersByProducerAndFactory", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet);
     console.log(Buffer.from(result).toString('utf-8'));
     res.send(Buffer.from(result).toString('utf-8'));
   } catch (error: any) {
@@ -56,11 +56,11 @@ router.post('/get-transfer', async (req, res) => {
   }
 });
 
-// Get all transfers
-router.post('/get-all-transfers', async (req, res) => {
+// Get transfer by producer and factory and day
+router.post('/get-transfer-by-producer-factory-day', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
-    const result = await TransferToFactoryContract.submitTransaction("getAllTransfers", req.body.signer, req.body.message, req.body.signature);
+    const result = await TransferToFactoryContract.submitTransaction("getTransfersByProducerFactoryAndDay", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet, req.body.day);
     console.log(Buffer.from(result).toString('utf-8'));
     res.send(Buffer.from(result).toString('utf-8'));
   } catch (error: any) {
@@ -109,6 +109,25 @@ router.post('/get-transfers-by-factory', async (req, res) => {
     }
   }
 });
+
+// Get all transfers
+router.post('/get-all-transfers', async (req, res) => {
+  try {
+    const TransferToFactoryContract = await getContract("TransferToFactoryContract");
+    const result = await TransferToFactoryContract.submitTransaction("getAllTransfers", req.body.signer, req.body.message, req.body.signature);
+    console.log(Buffer.from(result).toString('utf-8'));
+    res.send(Buffer.from(result).toString('utf-8'));
+  } catch (error: any) {
+    if (error.details) {
+      console.log(`${error.details[0].message}`);
+      res.status(500).send(error.details[0].message);
+    } else {
+      console.log(`${error.message}`);
+      res.status(500).send(error.message);
+    }
+  }
+});
+
 
 // Update transfer
 router.put('/update-transfer', async (req, res) => {
