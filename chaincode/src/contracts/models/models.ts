@@ -49,6 +49,7 @@ export interface Product {
   signer: string;
   factoryWallet: string;
   producerWallet: string;
+  productId: string;
   name: string;
   description: string;
   quantity: number;
@@ -74,6 +75,7 @@ export interface TransferToDistributor {
   signer: string;
   factoryWallet: string;
   distributorWallet: string;
+  productId: string;
   quantity: number;
   unit: string;
   creationDate: string;
@@ -97,6 +99,7 @@ export interface TransferToRetailer {
   signer: string;
   distributorWallet: string;
   retailerWallet: string;
+  productId: string;
   quantity: number;
   unit: string;
   creationDate: string;
