@@ -8,15 +8,19 @@ router.post('/init-producer', async (req, res) => {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Producer ledger initialized');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Producer ledger initialized',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de productores',
+      error: errorMsg
+    });
   }
 });
 
@@ -28,15 +32,19 @@ router.post('/create-producer', async (req, res) => {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("createProducer", req.body.signer, req.body.message, req.body.signature, req.body.wallet, req.body.name, req.body.address, req.body.phone, req.body.email, req.body.certifications ? req.body.certifications : "");
     console.log(`Producer ${req.body.wallet} created`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Producer ${req.body.wallet} created`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear el productor',
+      error: errorMsg
+    });
   }
 });
 
@@ -45,16 +53,21 @@ router.post('/get-producer', async (req, res) => {
   try {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("getProducer", req.body.signer, req.body.message, req.body.signature, req.body.wallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Productor encontrado',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener el productor',
+      error: errorMsg
+    });
   }
 });
 
@@ -63,16 +76,21 @@ router.post('/get-all-producers', async (req, res) => {
   try {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("getAllProducers", req.body.signer, req.body.message, req.body.signature);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todos los productores obtenidos',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener los productores',
+      error: errorMsg
+    });
   }
 });
 
@@ -82,15 +100,19 @@ router.put('/update-producer', async (req, res) => {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("updateProducer", req.body.signer, req.body.message, req.body.signature, req.body.wallet, req.body.name, req.body.address, req.body.phone, req.body.email, req.body.certifications ? req.body.certifications : "");
     console.log(`Producer ${req.body.wallet} updated`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Producer ${req.body.wallet} updated`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar el productor',
+      error: errorMsg
+    });
   }
 });
 
@@ -100,15 +122,19 @@ router.delete('/delete-producer', async (req, res) => {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("deleteProducer", req.body.signer, req.body.message, req.body.signature, req.body.wallet);
     console.log(`Producer ${req.body.wallet} deleted`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Producer ${req.body.wallet} deleted`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar el productor',
+      error: errorMsg
+    });
   }
 });
 

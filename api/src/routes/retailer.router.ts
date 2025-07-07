@@ -8,15 +8,19 @@ router.post('/init-retailer', async (req, res) => {
     const RetailerContract = await getContract("RetailerContract");
     const result = await RetailerContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Ledger de minoristas inicializado');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Ledger de minoristas inicializado',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de minoristas',
+      error: errorMsg
+    });
   }
 });
 
@@ -36,15 +40,19 @@ router.post('/create-retailer', async (req, res) => {
       req.body.email
     );
     console.log(`Minorista ${req.body.wallet} creado`);
-    res.send(`Minorista ${req.body.wallet} creado`);
+    res.json({
+      success: true,
+      message: `Minorista ${req.body.wallet} creado`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear el minorista',
+      error: errorMsg
+    });
   }
 });
 
@@ -59,16 +67,21 @@ router.post('/get-retailer', async (req, res) => {
       req.body.signature,
       req.body.wallet
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Minorista encontrado',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener el minorista',
+      error: errorMsg
+    });
   }
 });
 
@@ -82,16 +95,21 @@ router.post('/get-all-retailers', async (req, res) => {
       req.body.message,
       req.body.signature
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todos los minoristas obtenidos',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener los minoristas',
+      error: errorMsg
+    });
   }
 });
 
@@ -111,15 +129,19 @@ router.put('/update-retailer', async (req, res) => {
       req.body.email
     );
     console.log(`Minorista ${req.body.wallet} actualizado`);
-    res.send(`Minorista ${req.body.wallet} actualizado`);
+    res.json({
+      success: true,
+      message: `Minorista ${req.body.wallet} actualizado`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar el minorista',
+      error: errorMsg
+    });
   }
 });
 
@@ -135,15 +157,19 @@ router.delete('/delete-retailer', async (req, res) => {
       req.body.wallet
     );
     console.log(`Minorista ${req.body.wallet} eliminado`);
-    res.send('Minorista eliminado');
+    res.json({
+      success: true,
+      message: `Minorista ${req.body.wallet} eliminado`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar el minorista',
+      error: errorMsg
+    });
   }
 });
 

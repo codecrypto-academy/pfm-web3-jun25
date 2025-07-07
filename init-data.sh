@@ -83,6 +83,51 @@ transfer_data='{
 }'
 make_request "/init-transfer-to-factory" "Inicialización de Transferencias a Fábricas" "$transfer_data"
 
+# 5. Inicializar Productos
+echo -e "${YELLOW}📦 Inicializando Productos...${NC}"
+product_data='{
+  "signer": "'${SIGNER}'",
+  "message": "'${MESSAGE}'",
+  "signature": "'${SIGNATURE}'"
+}'
+make_request "/init-product" "Inicialización de Productos" "$product_data"
+
+# 6. Inicializar Distribuidores
+echo -e "${YELLOW}🚚 Inicializando Distribuidores...${NC}"
+distributor_data='{
+  "signer": "'${SIGNER}'",
+  "message": "'${MESSAGE}'",
+  "signature": "'${SIGNATURE}'"
+}'
+make_request "/init-ledger" "Inicialización de Distribuidores" "$distributor_data"
+
+# 7. Inicializar Transferencias a Distribuidores
+echo -e "${YELLOW}📦 Inicializando Transferencias a Distribuidores...${NC}"
+transfer_distributor_data='{
+  "signer": "'${SIGNER}'",
+  "message": "'${MESSAGE}'",
+  "signature": "'${SIGNATURE}'"
+}'
+make_request "/init-ledger" "Inicialización de Transferencias a Distribuidores" "$transfer_distributor_data"
+
+# 8. Inicializar Minoristas
+echo -e "${YELLOW}🏪 Inicializando Minoristas...${NC}"
+retailer_data='{
+  "signer": "'${SIGNER}'",
+  "message": "'${MESSAGE}'",
+  "signature": "'${SIGNATURE}'"
+}'
+make_request "/init-ledger" "Inicialización de Minoristas" "$retailer_data"
+
+# 9. Inicializar Transferencias a Minoristas
+echo -e "${YELLOW}📦 Inicializando Transferencias a Minoristas...${NC}"
+transfer_retailer_data='{
+  "signer": "'${SIGNER}'",
+  "message": "'${MESSAGE}'",
+  "signature": "'${SIGNATURE}'"
+}'
+make_request "/init-ledger" "Inicialización de Transferencias a Minoristas" "$transfer_retailer_data"
+
 echo -e "${GREEN}🎉 ¡Inicialización completada!${NC}"
 echo ""
 echo -e "${YELLOW}📊 Resumen de inicialización:${NC}"
@@ -90,6 +135,11 @@ echo "✅ Administradores inicializados"
 echo "✅ Productores inicializados" 
 echo "✅ Fábricas inicializadas"
 echo "✅ Transferencias a Fábricas inicializadas"
+echo "✅ Productos inicializados"
+echo "✅ Distribuidores inicializados"
+echo "✅ Transferencias a Distribuidores inicializadas"
+echo "✅ Minoristas inicializados"
+echo "✅ Transferencias a Minoristas inicializadas"
 echo ""
 echo -e "${YELLOW}🔗 URL Base: ${BASE_URL}${NC}"
 echo -e "${YELLOW}🔗 Supply Chain URL: ${SUPPLY_CHAIN_URL}${NC}"

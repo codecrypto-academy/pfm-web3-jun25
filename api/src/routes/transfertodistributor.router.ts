@@ -8,15 +8,19 @@ router.post('/init-transfer-to-distributor', async (req, res) => {
     const TransferToDistributorContract = await getContract("TransferToDistributorContract");
     const result = await TransferToDistributorContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Ledger de transferencias a distribuidores inicializado');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Ledger de transferencias a distribuidores inicializado',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de transferencias a distribuidores',
+      error: errorMsg
+    });
   }
 });
 
@@ -36,15 +40,19 @@ router.post('/create-transfer-to-distributor', async (req, res) => {
       req.body.unit
     );
     console.log(`Transferencia de ${req.body.factoryWallet} a ${req.body.distributorWallet} creada`);
-    res.send(`Transferencia de ${req.body.factoryWallet} a ${req.body.distributorWallet} creada`);
+    res.json({
+      success: true,
+      message: `Transferencia de ${req.body.factoryWallet} a ${req.body.distributorWallet} creada`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear la transferencia a distribuidor',
+      error: errorMsg
+    });
   }
 });
 
@@ -62,16 +70,21 @@ router.post('/get-transfer-to-distributor', async (req, res) => {
       req.body.productId,
       req.body.timestamp
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencia encontrada',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener la transferencia',
+      error: errorMsg
+    });
   }
 });
 
@@ -85,16 +98,21 @@ router.post('/get-all-transfers-to-distributor', async (req, res) => {
       req.body.message,
       req.body.signature
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todas las transferencias a distribuidores obtenidas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener las transferencias a distribuidores',
+      error: errorMsg
+    });
   }
 });
 
@@ -109,16 +127,21 @@ router.post('/get-transfers-by-factory-to-distributor', async (req, res) => {
       req.body.signature,
       req.body.factoryWallet
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencias encontradas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener las transferencias',
+      error: errorMsg
+    });
   }
 });
 
@@ -133,16 +156,21 @@ router.post('/get-transfers-by-distributor-to-distributor', async (req, res) => 
       req.body.signature,
       req.body.distributorWallet
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencias encontradas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener las transferencias',
+      error: errorMsg
+    });
   }
 });
 
@@ -163,15 +191,19 @@ router.put('/update-transfer-to-distributor', async (req, res) => {
       req.body.unit
     );
     console.log(`Transferencia actualizada`);
-    res.send('Transferencia actualizada');
+    res.json({
+      success: true,
+      message: 'Transferencia actualizada',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar la transferencia',
+      error: errorMsg
+    });
   }
 });
 
@@ -190,15 +222,19 @@ router.delete('/delete-transfer-to-distributor', async (req, res) => {
       req.body.timestamp
     );
     console.log(`Transferencia eliminada`);
-    res.send('Transferencia eliminada');
+    res.json({
+      success: true,
+      message: 'Transferencia eliminada',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar la transferencia',
+      error: errorMsg
+    });
   }
 });
 

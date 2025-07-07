@@ -8,15 +8,19 @@ router.post('/init-product', async (req, res) => {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Product ledger initialized');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Product ledger initialized',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de productos',
+      error: errorMsg
+    });
   }
 });
 
@@ -26,15 +30,19 @@ router.post('/create-product', async (req, res) => {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("createProduct", req.body.signer, req.body.message, req.body.signature, req.body.factoryWallet, req.body.producerWallet, req.body.productId, req.body.name, req.body.description, req.body.quantity.toString(), req.body.unit);
     console.log(`Product ${req.body.productId} created`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Product ${req.body.productId} created`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear el producto',
+      error: errorMsg
+    });
   }
 });
 
@@ -43,16 +51,21 @@ router.post('/get-product', async (req, res) => {
   try {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("getProduct", req.body.signer, req.body.message, req.body.signature, req.body.productId);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Producto encontrado',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener el producto',
+      error: errorMsg
+    });
   }
 });
 
@@ -61,16 +74,21 @@ router.post('/get-all-products', async (req, res) => {
   try {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("getAllProducts", req.body.signer, req.body.message, req.body.signature);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todos los productos obtenidos',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener los productos',
+      error: errorMsg
+    });
   }
 });
 
@@ -79,16 +97,21 @@ router.post('/get-products-by-factory', async (req, res) => {
   try {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("getProductsByFactory", req.body.signer, req.body.message, req.body.signature, req.body.factoryWallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Productos encontrados',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener los productos',
+      error: errorMsg
+    });
   }
 });
 
@@ -97,16 +120,21 @@ router.post('/get-products-by-producer', async (req, res) => {
   try {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("getProductsByProducer", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Productos encontrados',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener los productos',
+      error: errorMsg
+    });
   }
 });
 
@@ -116,15 +144,19 @@ router.put('/update-product', async (req, res) => {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("updateProduct", req.body.signer, req.body.message, req.body.signature, req.body.productId, req.body.name, req.body.description, req.body.quantity.toString(), req.body.unit);
     console.log(`Product ${req.body.productId} updated`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Product ${req.body.productId} updated`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar el producto',
+      error: errorMsg
+    });
   }
 });
 
@@ -134,15 +166,19 @@ router.delete('/delete-product', async (req, res) => {
     const ProductContract = await getContract("ProductContract");
     const result = await ProductContract.submitTransaction("deleteProduct", req.body.signer, req.body.message, req.body.signature, req.body.productId);
     console.log(`Product ${req.body.productId} deleted`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Product ${req.body.productId} deleted`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar el producto',
+      error: errorMsg
+    });
   }
 });
 

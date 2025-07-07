@@ -8,15 +8,19 @@ router.post('/init-transfer-to-factory', async (req, res) => {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Transfer to factory ledger initialized');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Transfer to factory ledger initialized',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de transferencias a fábrica',
+      error: errorMsg
+    });
   }
 });
 
@@ -26,15 +30,19 @@ router.post('/create-transfer', async (req, res) => {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("createTransfer", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet, req.body.quantity.toString(), req.body.unit);
     console.log(`Transfer from ${req.body.producerWallet} to ${req.body.factoryWallet} created`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Transfer from ${req.body.producerWallet} to ${req.body.factoryWallet} created`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear la transferencia',
+      error: errorMsg
+    });
   }
 });
 
@@ -43,16 +51,21 @@ router.post('/get-transfer-by-producer-factory', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("getTransfersByProducerAndFactory", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencias encontradas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener transferencias',
+      error: errorMsg
+    });
   }
 });
 
@@ -61,16 +74,21 @@ router.post('/get-transfer-by-producer-factory-day', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("getTransfersByProducerFactoryAndDay", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet, req.body.day);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencias encontradas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener transferencias',
+      error: errorMsg
+    });
   }
 });
 
@@ -79,16 +97,21 @@ router.post('/get-transfers-by-producer', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("getTransfersByProducer", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencias encontradas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener transferencias',
+      error: errorMsg
+    });
   }
 });
 
@@ -97,16 +120,21 @@ router.post('/get-transfers-by-factory', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("getTransfersByFactory", req.body.signer, req.body.message, req.body.signature, req.body.factoryWallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Transferencias encontradas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener transferencias',
+      error: errorMsg
+    });
   }
 });
 
@@ -115,19 +143,23 @@ router.post('/get-all-transfers', async (req, res) => {
   try {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("getAllTransfers", req.body.signer, req.body.message, req.body.signature);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todas las transferencias obtenidas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener las transferencias',
+      error: errorMsg
+    });
   }
 });
-
 
 // Update transfer
 router.put('/update-transfer', async (req, res) => {
@@ -135,15 +167,19 @@ router.put('/update-transfer', async (req, res) => {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("updateTransfer", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet, req.body.timestamp, req.body.quantity.toString(), req.body.unit);
     console.log(`Transfer updated`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Transferencia actualizada',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar la transferencia',
+      error: errorMsg
+    });
   }
 });
 
@@ -153,15 +189,19 @@ router.delete('/delete-transfer', async (req, res) => {
     const TransferToFactoryContract = await getContract("TransferToFactoryContract");
     const result = await TransferToFactoryContract.submitTransaction("deleteTransfer", req.body.signer, req.body.message, req.body.signature, req.body.producerWallet, req.body.factoryWallet, req.body.timestamp);
     console.log(`Transfer deleted`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Transferencia eliminada',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar la transferencia',
+      error: errorMsg
+    });
   }
 });
 

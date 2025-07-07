@@ -8,15 +8,19 @@ router.post('/init-distributor', async (req, res) => {
     const DistributorContract = await getContract("DistributorContract");
     const result = await DistributorContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Ledger de distribuidores inicializado');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Ledger de distribuidores inicializado',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de distribuidores',
+      error: errorMsg
+    });
   }
 });
 
@@ -36,15 +40,19 @@ router.post('/create-distributor', async (req, res) => {
       req.body.email
     );
     console.log(`Distribuidor ${req.body.wallet} creado`);
-    res.send(`Distribuidor ${req.body.wallet} creado`);
+    res.json({
+      success: true,
+      message: `Distribuidor ${req.body.wallet} creado`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear el distribuidor',
+      error: errorMsg
+    });
   }
 });
 
@@ -59,16 +67,21 @@ router.post('/get-distributor', async (req, res) => {
       req.body.signature,
       req.body.wallet
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Distribuidor encontrado',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener el distribuidor',
+      error: errorMsg
+    });
   }
 });
 
@@ -82,16 +95,21 @@ router.post('/get-all-distributors', async (req, res) => {
       req.body.message,
       req.body.signature
     );
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todos los distribuidores obtenidos',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener los distribuidores',
+      error: errorMsg
+    });
   }
 });
 
@@ -111,15 +129,19 @@ router.put('/update-distributor', async (req, res) => {
       req.body.email
     );
     console.log(`Distribuidor ${req.body.wallet} actualizado`);
-    res.send(`Distribuidor ${req.body.wallet} actualizado`);
+    res.json({
+      success: true,
+      message: `Distribuidor ${req.body.wallet} actualizado`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar el distribuidor',
+      error: errorMsg
+    });
   }
 });
 
@@ -135,15 +157,19 @@ router.delete('/delete-distributor', async (req, res) => {
       req.body.wallet
     );
     console.log(`Distribuidor ${req.body.wallet} eliminado`);
-    res.send('Distribuidor eliminado');
+    res.json({
+      success: true,
+      message: `Distribuidor ${req.body.wallet} eliminado`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar el distribuidor',
+      error: errorMsg
+    });
   }
 });
 

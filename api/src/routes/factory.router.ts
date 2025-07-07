@@ -8,15 +8,19 @@ router.post('/init-factory', async (req, res) => {
     const FactoryContract = await getContract("FactoryContract");
     const result = await FactoryContract.submitTransaction("InitLedger", req.body.signer, req.body.message, req.body.signature);
     console.log('Factory ledger initialized');
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: 'Factory ledger initialized',
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al inicializar el ledger de fábricas',
+      error: errorMsg
+    });
   }
 });
 
@@ -26,15 +30,19 @@ router.post('/create-factory', async (req, res) => {
     const FactoryContract = await getContract("FactoryContract");
     const result = await FactoryContract.submitTransaction("createFactory", req.body.signer, req.body.message, req.body.signature, req.body.wallet, req.body.name, req.body.address, req.body.phone, req.body.email);
     console.log(`Factory ${req.body.wallet} created`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Factory ${req.body.wallet} created`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al crear la fábrica',
+      error: errorMsg
+    });
   }
 });
 
@@ -43,16 +51,21 @@ router.post('/get-factory', async (req, res) => {
   try {
     const FactoryContract = await getContract("FactoryContract");
     const result = await FactoryContract.submitTransaction("getFactory", req.body.signer, req.body.message, req.body.signature, req.body.wallet);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Fábrica encontrada',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener la fábrica',
+      error: errorMsg
+    });
   }
 });
 
@@ -61,16 +74,21 @@ router.post('/get-all-factories', async (req, res) => {
   try {
     const FactoryContract = await getContract("FactoryContract");
     const result = await FactoryContract.submitTransaction("getAllFactories", req.body.signer, req.body.message, req.body.signature);
-    console.log(Buffer.from(result).toString('utf-8'));
-    res.send(Buffer.from(result).toString('utf-8'));
+    const data = Buffer.from(result).toString('utf-8');
+    console.log(data);
+    res.json({
+      success: true,
+      message: 'Todas las fábricas obtenidas',
+      data
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener las fábricas',
+      error: errorMsg
+    });
   }
 });
 
@@ -80,15 +98,19 @@ router.put('/update-factory', async (req, res) => {
     const FactoryContract = await getContract("FactoryContract");
     const result = await FactoryContract.submitTransaction("updateFactory", req.body.signer, req.body.message, req.body.signature, req.body.wallet, req.body.name, req.body.address, req.body.phone, req.body.email);
     console.log(`Factory ${req.body.wallet} updated`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Factory ${req.body.wallet} updated`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al actualizar la fábrica',
+      error: errorMsg
+    });
   }
 });
 
@@ -98,15 +120,19 @@ router.delete('/delete-factory', async (req, res) => {
     const FactoryContract = await getContract("FactoryContract");
     const result = await FactoryContract.submitTransaction("deleteFactory", req.body.signer, req.body.message, req.body.signature, req.body.wallet);
     console.log(`Factory ${req.body.wallet} deleted`);
-    res.send(Buffer.from(result).toString('utf-8'));
+    res.json({
+      success: true,
+      message: `Factory ${req.body.wallet} deleted`,
+      data: Buffer.from(result).toString('utf-8')
+    });
   } catch (error: any) {
-    if (error.details) {
-      console.log(`${error.details[0].message}`);
-      res.status(500).send(error.details[0].message);
-    } else {
-      console.log(`${error.message}`);
-      res.status(500).send(error.message);
-    }
+    const errorMsg = error.details ? error.details[0].message : error.message;
+    console.log(errorMsg);
+    res.status(500).json({
+      success: false,
+      message: 'Error al eliminar la fábrica',
+      error: errorMsg
+    });
   }
 });
 
