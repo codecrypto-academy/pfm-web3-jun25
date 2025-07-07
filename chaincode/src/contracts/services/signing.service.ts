@@ -1,7 +1,8 @@
 import { Context } from "fabric-contract-api";
 import { ethers } from "ethers";
+import { config } from "../../config/environment";
 
-const SUPER_MASTER_SIGNER = "0x23997E1562faB0815C9Bb15f06D48fD7079273D0";
+const SUPER_MASTER_SIGNER = config.SUPER_MASTER_SIGNER;
 
 export const verifySignature = async (message: string, signer: string, signature: string): Promise<boolean> => {
   const messageHash = ethers.hashMessage(message);
