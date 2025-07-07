@@ -1,10 +1,9 @@
-
 import { Context, Contract, Info, Transaction } from 'fabric-contract-api';
 import { ClientIdentity } from 'fabric-shim';
 import { Distributor } from './models/models';
 import { signedByAdmin } from './services/signing.service';
 
-@Info({ title: 'DistributorContract', description: 'Contrato inteligente para la gestión de los distribuidores' })
+@Info({ title: 'DistributorContract', description: 'Contrato inteligente para la gestión de distribuidores' })
 export class DistributorContract extends Contract {
 
   constructor() {
@@ -25,41 +24,53 @@ export class DistributorContract extends Contract {
       throw new Error('Operación no autorizada');
     }
 
+    const timestamp = ctx.stub.getTxTimestamp().seconds.toNumber();
     const distributors: Distributor[] = [
       {
-        wallet: "0x4567890123456789012345678901234567890123",
         signer: signer,
-        name: "Distribuidor 1",
-        address: "Dirección Distribuidor 1",
-        phone: "111222333",
-        email: "distribuidor1@example.com",
-        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
-        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        wallet: "0x7890123456789012345678901234567890123456",
+        name: "Distribuidora Central",
+        address: "Calle Principal 123, Ciudad Central",
+        phone: "+1-555-0101",
+        email: "info@distribuidoracentral.com",
+        creationDate: new Date(timestamp * 1000).toISOString(),
+        updatedAt: new Date(timestamp * 1000).toISOString(),
       },
       {
-        wallet: "0x5678901234567890123456789012345678901234",
         signer: signer,
-        name: "Distribuidor 2",
-        address: "Dirección Distribuidor 2",
-        phone: "444555666",
-        email: "distribuidor2@example.com",
-        creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
-        updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+        wallet: "0x8901234567890123456789012345678901234567",
+        name: "Distribuidora Norte",
+        address: "Avenida Norte 456, Ciudad Norte",
+        phone: "+1-555-0102",
+        email: "contacto@distribuidoranorte.com",
+        creationDate: new Date(timestamp * 1000).toISOString(),
+        updatedAt: new Date(timestamp * 1000).toISOString(),
+      },
+      {
+        signer: signer,
+        wallet: "0x9012345678901234567890123456789012345678",
+        name: "Distribuidora Sur",
+        address: "Boulevard Sur 789, Ciudad Sur",
+        phone: "+1-555-0103",
+        email: "ventas@distribuidorasur.com",
+        creationDate: new Date(timestamp * 1000).toISOString(),
+        updatedAt: new Date(timestamp * 1000).toISOString(),
       }
     ]
 
     for (const distributor of distributors) {
-      await ctx.stub.putState(this.getDistributorKey(distributor.wallet), Buffer.from(JSON.stringify(distributor)));
+      const distributorKey = this.getDistributorKey(distributor.wallet);
+      await ctx.stub.putState(distributorKey, Buffer.from(JSON.stringify(distributor)));
     }
 
     console.log('El ledger de distribuidores ha sido inicializado.');
   }
 
-  // --- Funciones para el Distribuidor ---
+  // --- Funciones para los Distribuidores ---
 
   /**
-   * Registra un nuevo distribuidor en el sistema.
-   * Solo puede ser invocada por un Administrador o el Super Master.
+   * Registra un nuevo distribuidor.
+   * Solo puede ser invocada por un Administrador.
    * @param ctx El contexto de la transacción.
    * @param signer La wallet del administrador.
    * @param message El mensaje de la transacción.
@@ -86,33 +97,35 @@ export class DistributorContract extends Contract {
       throw new Error('Operación no autorizada');
     }
 
-    const distributorJSON = await ctx.stub.getState(this.getDistributorKey(wallet));
+    const distributorKey = this.getDistributorKey(wallet);
+    const distributorJSON = await ctx.stub.getState(distributorKey);
     if (distributorJSON.length > 0) {
-      throw new Error(`El distribuidor con ID '${wallet}' ya existe.`);
+      throw new Error(`El distribuidor con wallet '${wallet}' ya existe.`);
     }
 
+    const timestamp = ctx.stub.getTxTimestamp().seconds.toNumber();
     const newDistributor: Distributor = {
-      wallet: wallet,
       signer: signer,
+      wallet: wallet,
       name: name,
       address: address,
       phone: phone,
       email: email,
-      creationDate: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
-      updatedAt: new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString(),
+      creationDate: new Date(timestamp * 1000).toISOString(),
+      updatedAt: new Date(timestamp * 1000).toISOString(),
     };
 
-    await ctx.stub.putState(this.getDistributorKey(wallet), Buffer.from(JSON.stringify(newDistributor)));
-    console.log(`Distribuidor '${wallet}' registrado por '${signer}'.`);
+    await ctx.stub.putState(distributorKey, Buffer.from(JSON.stringify(newDistributor)));
+    console.log(`Distribuidor '${name}' registrado por '${signer}'.`);
   }
 
   /**
-   * Consulta un distribuidor existente.
+   * Consulta un distribuidor específico.
    * @param ctx El contexto de la transacción.
-   * @param signer El signer del administrador.
+   * @param signer El signer del administrador o distribuidor.
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
-   * @param wallet El wallet del distribuidor a consultar.
+   * @param wallet La wallet del distribuidor.
    */
   @Transaction()
   public async getDistributor(ctx: Context, signer: string, message: string, signature: string, wallet: string): Promise<string> {
@@ -121,13 +134,14 @@ export class DistributorContract extends Contract {
     }
 
     try {
-      const distributorAsBytes = await ctx.stub.getState(this.getDistributorKey(wallet));
+      const distributorKey = this.getDistributorKey(wallet);
+      const distributorAsBytes = await ctx.stub.getState(distributorKey);
       if (!distributorAsBytes || distributorAsBytes.length === 0) {
-        throw new Error(`El distribuidor con ID '${wallet}' no existe.`);
+        throw new Error(`El distribuidor con wallet '${wallet}' no existe.`);
       }
       return distributorAsBytes.toString();
     } catch (error) {
-      throw new Error(`Error al consultar el distribuidor con ID '${wallet}': ${error}`);
+      throw new Error(`Error al consultar el distribuidor: ${error}`);
     }
   }
 
@@ -168,13 +182,13 @@ export class DistributorContract extends Contract {
   }
 
   /**
-   * Actualiza la información de un distribuidor existente.
-   * Solo puede ser invocada por un Administrador.
+   * Actualiza un distribuidor existente.
+   * Solo puede ser invocada por un Administrador o el distribuidor mismo.
    * @param ctx El contexto de la transacción.
-   * @param signer El signer del administrador.
+   * @param signer El signer del administrador o distribuidor.
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
-   * @param wallet El wallet del distribuidor a actualizar.
+   * @param wallet La wallet del distribuidor.
    * @param name El nuevo nombre del distribuidor.
    * @param address La nueva dirección del distribuidor.
    * @param phone El nuevo teléfono del distribuidor.
@@ -196,9 +210,10 @@ export class DistributorContract extends Contract {
       throw new Error('Operación no autorizada');
     }
 
-    const distributorAsBytes = await ctx.stub.getState(this.getDistributorKey(wallet));
+    const distributorKey = this.getDistributorKey(wallet);
+    const distributorAsBytes = await ctx.stub.getState(distributorKey);
     if (!distributorAsBytes || distributorAsBytes.length === 0) {
-      throw new Error(`El distribuidor con ID '${wallet}' no existe.`);
+      throw new Error(`El distribuidor con wallet '${wallet}' no existe.`);
     }
 
     const distributor: Distributor = JSON.parse(distributorAsBytes.toString());
@@ -209,7 +224,7 @@ export class DistributorContract extends Contract {
     distributor.email = email;
     distributor.updatedAt = new Date(ctx.stub.getTxTimestamp().seconds.toNumber() * 1000).toISOString();
 
-    await ctx.stub.putState(this.getDistributorKey(wallet), Buffer.from(JSON.stringify(distributor)));
+    await ctx.stub.putState(distributorKey, Buffer.from(JSON.stringify(distributor)));
     console.log(`Distribuidor '${wallet}' actualizado por '${signer}'.`);
   }
 
@@ -220,22 +235,21 @@ export class DistributorContract extends Contract {
    * @param signer El signer del administrador.
    * @param message El mensaje de la transacción.
    * @param signature La firma de la transacción.
-   * @param wallet El wallet del distribuidor a eliminar.
+   * @param wallet La wallet del distribuidor.
    */
   @Transaction()
   public async deleteDistributor(ctx: Context, signer: string, message: string, signature: string, wallet: string): Promise<void> {
-    const clientIdentity: ClientIdentity = ctx.clientIdentity;
-    const invokingMSP = clientIdentity.getMSPID();
     if (!(await signedByAdmin(ctx, signer, message, signature))) {
       throw new Error('Operación no autorizada');
     }
 
-    const distributorAsBytes = await ctx.stub.getState(this.getDistributorKey(wallet));
+    const distributorKey = this.getDistributorKey(wallet);
+    const distributorAsBytes = await ctx.stub.getState(distributorKey);
     if (!distributorAsBytes || distributorAsBytes.length === 0) {
-      throw new Error(`El distribuidor con ID '${wallet}' no existe.`);
+      throw new Error(`El distribuidor con wallet '${wallet}' no existe.`);
     }
 
-    await ctx.stub.deleteState(this.getDistributorKey(wallet));
+    await ctx.stub.deleteState(distributorKey);
     console.log(`Distribuidor '${wallet}' eliminado por '${signer}'.`);
   }
 

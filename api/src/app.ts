@@ -6,6 +6,11 @@ import producerRouter from './routes/producer.router';
 import adminRouter from './routes/admin.router';
 import factoryRouter from './routes/factory.router';
 import transferToFactoryRouter from './routes/transfertofactory.router';
+import productRouter from './routes/product.router';
+import transferToDistributorRouter from './routes/transfertodistributor.router';
+import distributorRouter from './routes/distributor.router';
+import retailerRouter from './routes/retailer.router';
+import transferToRetailerRouter from './routes/transfertoretailer.router';
 import { signMessage } from './services/signing.service';
 
 const PORT = process.env.PORT || 5551;
@@ -31,6 +36,11 @@ app.use('/supply-chain', producerRouter);
 app.use('/supply-chain', adminRouter);
 app.use('/supply-chain', factoryRouter);
 app.use('/supply-chain', transferToFactoryRouter);
+app.use('/supply-chain', productRouter);
+app.use('/supply-chain', transferToDistributorRouter);
+app.use('/supply-chain', distributorRouter);
+app.use('/supply-chain', retailerRouter);
+app.use('/supply-chain', transferToRetailerRouter);
 
 app.get('/', (req, res) => {
     res.send('PFM Web 3.0 - Hyperledger Fabric');

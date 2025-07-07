@@ -76,7 +76,7 @@ Content-Type: application/json
 
 {
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
-  "message": "This is a m0ck signature for API testing",
+  "message": "This is a mock signature for API testing",
   "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
 }
 
@@ -474,10 +474,550 @@ Content-Type: application/json
   "timestamp": "1704067200"
 }
 
+
+
+
+
+
+##############################
+### PRODUCT REQUESTS
+##############################
+
+### 1. Init product ledger
+POST {{SUPPLY_CHAIN_URL}}/init-product
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 2. Create product
+POST {{SUPPLY_CHAIN_URL}}/create-product
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "producerWallet": "0x1234567890123456789012345678901234567890",
+  "productId": "PROD-004",
+  "name": "Producto Test",
+  "description": "Descripción del producto de prueba",
+  "quantity": 150,
+  "unit": "kg"
+}
+
+### 2.1. Create product from factory
+POST {{SUPPLY_CHAIN_URL}}/create-product
+Content-Type: application/json
+
+{
+  "signer": "0x4567890123456789012345678901234567890123",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x4567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "producerWallet": "0x1234567890123456789012345678901234567890",
+  "productId": "PROD-005",
+  "name": "Producto desde Fábrica",
+  "description": "Producto creado directamente por la fábrica",
+  "quantity": 200,
+  "unit": "kg"
+}
+
+### 3. Get product by ID
+POST {{SUPPLY_CHAIN_URL}}/get-product
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "productId": "PROD-001"
+}
+
+### 4. Get all products
+POST {{SUPPLY_CHAIN_URL}}/get-all-products
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 5. Get products by factory
+POST {{SUPPLY_CHAIN_URL}}/get-products-by-factory
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123"
+}
+
+### 5.1. Get products by factory (as factory)
+POST {{SUPPLY_CHAIN_URL}}/get-products-by-factory
+Content-Type: application/json
+
+{
+  "signer": "0x4567890123456789012345678901234567890123",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x4567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+  "factoryWallet": "0x4567890123456789012345678901234567890123"
+}
+
+### 6. Get products by producer
+POST {{SUPPLY_CHAIN_URL}}/get-products-by-producer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "producerWallet": "0x1234567890123456789012345678901234567890"
+}
+
+### 6.1. Get products by producer (as producer)
+POST {{SUPPLY_CHAIN_URL}}/get-products-by-producer
+Content-Type: application/json
+
+{
+  "signer": "0x1234567890123456789012345678901234567890",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678",
+  "producerWallet": "0x1234567890123456789012345678901234567890"
+}
+
+### 7. Update product
+PUT {{SUPPLY_CHAIN_URL}}/update-product
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "productId": "PROD-001",
+  "name": "Producto 1 Actualizado",
+  "description": "Descripción actualizada del producto 1",
+  "quantity": 60,
+  "unit": "kg"
+}
+
+### 8. Delete product
+DELETE {{SUPPLY_CHAIN_URL}}/delete-product
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "productId": "PROD-003"
+}
+
+
+
+
+
+
+
+##############################
+### TRANSFER TO DISTRIBUTOR REQUESTS
+##############################
+
+### 1. Init transfer to distributor ledger
+POST {{SUPPLY_CHAIN_URL}}/init-transfer-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 2. Create transfer to distributor
+POST {{SUPPLY_CHAIN_URL}}/create-transfer-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "productId": "PROD-001",
+  "quantity": 25,
+  "unit": "kg"
+}
+
+### 3. Get transfer to distributor
+POST {{SUPPLY_CHAIN_URL}}/get-transfer-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "productId": "PROD-001",
+  "timestamp": "1704067200"
+}
+
+### 4. Get all transfers to distributors
+POST {{SUPPLY_CHAIN_URL}}/get-all-transfers-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 5. Get transfers by factory
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-factory-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123"
+}
+
+### 6. Get transfers by distributor
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-distributor-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "distributorWallet": "0x7890123456789012345678901234567890123456"
+}
+
+### 7. Update transfer to distributor
+PUT {{SUPPLY_CHAIN_URL}}/update-transfer-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "productId": "PROD-001",
+  "timestamp": "1704067200",
+  "quantity": 30,
+  "unit": "kg"
+}
+
+### 8. Delete transfer to distributor
+DELETE {{SUPPLY_CHAIN_URL}}/delete-transfer-to-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "factoryWallet": "0x4567890123456789012345678901234567890123",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "productId": "PROD-001",
+  "timestamp": "1704067200"
+}
+
+
+
+
+
+
+##############################
+### DISTRIBUTOR REQUESTS
+##############################
+
+### 1. Init distributor ledger
+POST {{SUPPLY_CHAIN_URL}}/init-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 2. Create distributor
+POST {{SUPPLY_CHAIN_URL}}/create-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x7890123456789012345678901234567890123456",
+  "name": "Distribuidora Central",
+  "address": "Calle Principal 123, Ciudad Central",
+  "phone": "+1-555-0101",
+  "email": "info@distribuidoracentral.com"
+}
+
+### 3. Get distributor
+POST {{SUPPLY_CHAIN_URL}}/get-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x7890123456789012345678901234567890123456"
+}
+
+### 4. Get all distributors
+POST {{SUPPLY_CHAIN_URL}}/get-all-distributors
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 5. Update distributor
+PUT {{SUPPLY_CHAIN_URL}}/update-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x7890123456789012345678901234567890123456",
+  "name": "Distribuidora Central Actualizada",
+  "address": "Calle Principal 456, Ciudad Central",
+  "phone": "+1-555-0102",
+  "email": "info@distribuidoracentral.com"
+}
+
+### 6. Delete distributor
+DELETE {{SUPPLY_CHAIN_URL}}/delete-distributor
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x7890123456789012345678901234567890123456"
+}
+
+
+
+
+
+
+##############################
+### RETAILER REQUESTS
+##############################
+
+### 1. Init retailer ledger
+POST {{SUPPLY_CHAIN_URL}}/init-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 2. Create retailer
+POST {{SUPPLY_CHAIN_URL}}/create-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x1234567890123456789012345678901234567890",
+  "name": "Supermercado Central",
+  "address": "Plaza Mayor 100, Ciudad Central",
+  "phone": "+1-555-0201",
+  "email": "info@supermercadocentral.com"
+}
+
+### 3. Get retailer
+POST {{SUPPLY_CHAIN_URL}}/get-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x1234567890123456789012345678901234567890"
+}
+
+### 4. Get all retailers
+POST {{SUPPLY_CHAIN_URL}}/get-all-retailers
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 5. Update retailer
+PUT {{SUPPLY_CHAIN_URL}}/update-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x1234567890123456789012345678901234567890",
+  "name": "Supermercado Central Actualizado",
+  "address": "Plaza Mayor 200, Ciudad Central",
+  "phone": "+1-555-0202",
+  "email": "info@supermercadocentral.com"
+}
+
+### 6. Delete retailer
+DELETE {{SUPPLY_CHAIN_URL}}/delete-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "wallet": "0x1234567890123456789012345678901234567890"
+}
+
+
+
+
+
+
+##############################
+### TRANSFER TO RETAILER REQUESTS
+##############################
+
+### 1. Init transfer to retailer ledger
+POST {{SUPPLY_CHAIN_URL}}/init-transfer-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 2. Create transfer to retailer
+POST {{SUPPLY_CHAIN_URL}}/create-transfer-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "retailerWallet": "0x1234567890123456789012345678901234567890",
+  "productId": "PROD-001",
+  "quantity": 10,
+  "unit": "kg"
+}
+
+### 3. Get transfer to retailer
+POST {{SUPPLY_CHAIN_URL}}/get-transfer-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "retailerWallet": "0x1234567890123456789012345678901234567890",
+  "productId": "PROD-001",
+  "timestamp": "1704067200"
+}
+
+### 4. Get all transfers to retailers
+POST {{SUPPLY_CHAIN_URL}}/get-all-transfers-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+}
+
+### 5. Get transfers by distributor
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-distributor-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "distributorWallet": "0x7890123456789012345678901234567890123456"
+}
+
+### 6. Get transfers by retailer
+POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-retailer-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "retailerWallet": "0x1234567890123456789012345678901234567890"
+}
+
+### 7. Update transfer to retailer
+PUT {{SUPPLY_CHAIN_URL}}/update-transfer-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "retailerWallet": "0x1234567890123456789012345678901234567890",
+  "productId": "PROD-001",
+  "timestamp": "1704067200",
+  "quantity": 15,
+  "unit": "kg"
+}
+
+### 8. Delete transfer to retailer
+DELETE {{SUPPLY_CHAIN_URL}}/delete-transfer-to-retailer
+Content-Type: application/json
+
+{
+  "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  "message": "This is a mock signature for API testing",
+  "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b",
+  "distributorWallet": "0x7890123456789012345678901234567890123456",
+  "retailerWallet": "0x1234567890123456789012345678901234567890",
+  "productId": "PROD-001",
+  "timestamp": "1704067200"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+##############################
+### PING REQUESTS
+##############################
+
 ### Ping
 GET {{BASE_URL}}/ping
 
 ### Ping with name
 GET {{BASE_URL}}/ping/John
-
-
