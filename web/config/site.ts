@@ -57,37 +57,41 @@ export const siteConfig = {
   ],
   navMenuItems: [
     {
-      label: "Profile",
-      href: "/profile",
+      label: "Administrators",
+      href: "/admins",
     },
     {
-      label: "Dashboard",
-      href: "/dashboard",
+      label: "Producers",
+      href: "/producers",
     },
     {
-      label: "Projects",
-      href: "/projects",
+      label: "Factories",
+      href: "/factories",
     },
     {
-      label: "Team",
-      href: "/team",
+      label: "Products",
+      href: "/products",
     },
     {
-      label: "Calendar",
-      href: "/calendar",
+      label: "Distributors",
+      href: "/distributors",
     },
     {
-      label: "Settings",
-      href: "/settings",
+      label: "Retailers",
+      href: "/retailers",
     },
     {
-      label: "Help & Feedback",
-      href: "/help-feedback",
+      label: "Transfers to Factory",
+      href: "/transfers-to-factories",
     },
     {
-      label: "Logout",
-      href: "/logout",
+      label: "Transfers to Distributor",
+      href: "/transfers-to-distributors",
     },
+    {
+      label: "Transfers to Retailer",
+      href: "/transfers-to-retailers",
+    }
   ],
   links: {
     github: "https://github.com/heroui-inc/heroui",
