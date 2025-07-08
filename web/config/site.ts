@@ -9,20 +9,28 @@ export const siteConfig = {
       href: "/",
     },
     {
-      label: "Docs",
-      href: "/docs",
+      label: "Administrators",
+      href: "/admins",
     },
     {
-      label: "Pricing",
-      href: "/pricing",
+      label: "Producers",
+      href: "/producers",
     },
     {
-      label: "Blog",
-      href: "/blog",
+      label: "Factories",
+      href: "/factories",
     },
     {
-      label: "About",
-      href: "/about",
+      label: "Products",
+      href: "/products",
+    },
+    {
+      label: "Distributors",
+      href: "/distributors",
+    },
+    {
+      label: "Retailers",
+      href: "/retailers",
     },
   ],
   navMenuItems: [

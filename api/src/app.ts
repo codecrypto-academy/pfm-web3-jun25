@@ -32,15 +32,15 @@ const init = async () => {
 }
 
 app.use('', pingRouter);
-app.use('/supply-chain', producerRouter);
-app.use('/supply-chain', adminRouter);
-app.use('/supply-chain', factoryRouter);
-app.use('/supply-chain', transferToFactoryRouter);
-app.use('/supply-chain', productRouter);
-app.use('/supply-chain', transferToDistributorRouter);
-app.use('/supply-chain', distributorRouter);
-app.use('/supply-chain', retailerRouter);
-app.use('/supply-chain', transferToRetailerRouter);
+app.use('/supply-chain/producer', producerRouter);
+app.use('/supply-chain/admin', adminRouter);
+app.use('/supply-chain/factory', factoryRouter);
+app.use('/supply-chain/transfer-to-factory', transferToFactoryRouter);
+app.use('/supply-chain/product', productRouter);
+app.use('/supply-chain/transfer-to-distributor', transferToDistributorRouter);
+app.use('/supply-chain/distributor', distributorRouter);
+app.use('/supply-chain/retailer', retailerRouter);
+app.use('/supply-chain/transfer-to-retailer', transferToRetailerRouter);
 
 app.get('/', (req, res) => {
     res.send('PFM Web 3.0 - Hyperledger Fabric');

@@ -63,7 +63,7 @@ export class TransferToRetailerContract extends Contract {
       await ctx.stub.putState(transferKey, Buffer.from(JSON.stringify(transfer)));
     }
 
-    console.log('El ledger de transferencias a minoristas ha sido inicializado.');
+    console.log('Transfers to retailers ledger initialized.');
   }
 
   // --- Funciones para las Transferencias ---

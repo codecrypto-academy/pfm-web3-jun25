@@ -71,7 +71,7 @@ export class TransferToFactoryContract extends Contract {
       await ctx.stub.putState(transferKey, Buffer.from(JSON.stringify(transfer)));
     }
 
-    console.log('El ledger de transferencias a fábricas ha sido inicializado.');
+    console.log('Transfers to factories ledger initialized.');
   }
 
   // --- Funciones para las Transferencias ---

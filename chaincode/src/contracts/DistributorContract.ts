@@ -63,7 +63,7 @@ export class DistributorContract extends Contract {
       await ctx.stub.putState(distributorKey, Buffer.from(JSON.stringify(distributor)));
     }
 
-    console.log('El ledger de distribuidores ha sido inicializado.');
+    console.log('Distributors ledger initialized.');
   }
 
   // --- Funciones para los Distribuidores ---

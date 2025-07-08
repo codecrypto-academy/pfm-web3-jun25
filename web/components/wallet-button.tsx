@@ -28,11 +28,29 @@ export const WalletButton = () => {
     );
   }
 
+  const handleAddressClick = async () => {
+    if (typeof window !== 'undefined' && window.ethereum) {
+      try {
+        // Solicitar cambio de cuenta en Metamask
+        await window.ethereum.request({
+          method: 'wallet_requestPermissions',
+          params: [{ eth_accounts: {} }]
+        });
+      } catch (error) {
+        console.error('Error al solicitar cambio de cuenta:', error);
+      }
+    }
+  };
+
   if (isConnected && address) {
     return (
       <div className="flex items-center gap-2">
         <div className="text-right">
-          <div className="text-sm font-medium">
+          <div 
+            className="text-sm font-medium cursor-pointer hover:text-primary transition-colors"
+            onClick={handleAddressClick}
+            title="Haz clic para cambiar de cuenta"
+          >
             {formatAddress(address)}
           </div>
           {balance && (

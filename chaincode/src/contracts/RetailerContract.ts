@@ -63,7 +63,7 @@ export class RetailerContract extends Contract {
       await ctx.stub.putState(retailerKey, Buffer.from(JSON.stringify(retailer)));
     }
 
-    console.log('El ledger de minoristas ha sido inicializado.');
+    console.log('Retailers ledger initialized.');
   }
 
   // --- Funciones para los Minoristas ---

@@ -1,6 +1,8 @@
 // Test completo del sistema de Supply Chain
 // Este archivo contiene todos los tests necesarios para verificar el funcionamiento completo del sistema
 
+// TODO: Tener en cuenta que se han cambiado los endpoints de la API, por lo que se deben actualizar los tests.
+
 import axios from 'axios';
 import { formatSuccessMessage, formatErrorMessage } from './utils';
 

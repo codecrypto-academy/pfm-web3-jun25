@@ -99,7 +99,7 @@ distributor_data='{
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-ledger" "Inicialización de Distribuidores" "$distributor_data"
+make_request "/init-distributor" "Inicialización de Distribuidores" "$distributor_data"
 
 # 7. Inicializar Transferencias a Distribuidores
 echo -e "${YELLOW}📦 Inicializando Transferencias a Distribuidores...${NC}"
@@ -108,7 +108,7 @@ transfer_distributor_data='{
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-ledger" "Inicialización de Transferencias a Distribuidores" "$transfer_distributor_data"
+make_request "/init-transfer-to-distributor" "Inicialización de Transferencias a Distribuidores" "$transfer_distributor_data"
 
 # 8. Inicializar Minoristas
 echo -e "${YELLOW}🏪 Inicializando Minoristas...${NC}"
@@ -117,7 +117,7 @@ retailer_data='{
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-ledger" "Inicialización de Minoristas" "$retailer_data"
+make_request "/init-retailer" "Inicialización de Minoristas" "$retailer_data"
 
 # 9. Inicializar Transferencias a Minoristas
 echo -e "${YELLOW}📦 Inicializando Transferencias a Minoristas...${NC}"
@@ -126,7 +126,7 @@ transfer_retailer_data='{
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-ledger" "Inicialización de Transferencias a Minoristas" "$transfer_retailer_data"
+make_request "/init-transfer-to-retailer" "Inicialización de Transferencias a Minoristas" "$transfer_retailer_data"
 
 echo -e "${GREEN}🎉 ¡Inicialización completada!${NC}"
 echo ""
