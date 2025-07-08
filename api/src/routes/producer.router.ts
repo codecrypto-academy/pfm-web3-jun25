@@ -117,7 +117,7 @@ router.put('/update-producer', async (req, res) => {
 });
 
 // Delete producer
-router.delete('/delete-producer', async (req, res) => {
+router.delete('/producer', async (req, res) => {
   try {
     const ProducerContract = await getContract("ProducerContract");
     const result = await ProducerContract.submitTransaction("deleteProducer", req.body.signer, req.body.message, req.body.signature, req.body.wallet);

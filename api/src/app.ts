@@ -32,8 +32,8 @@ const init = async () => {
 }
 
 app.use('', pingRouter);
-app.use('/supply-chain/producer', producerRouter);
 app.use('/supply-chain/admin', adminRouter);
+app.use('/supply-chain/producer', producerRouter);
 app.use('/supply-chain/factory', factoryRouter);
 app.use('/supply-chain/transfer-to-factory', transferToFactoryRouter);
 app.use('/supply-chain/product', productRouter);

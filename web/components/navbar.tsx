@@ -11,6 +11,7 @@ import { Button } from "@heroui/button";
 import { Kbd } from "@heroui/kbd";
 import { Link } from "@heroui/link";
 import { Input } from "@heroui/input";
+
 import { link as linkStyles } from "@heroui/theme";
 import NextLink from "next/link";
 import clsx from "clsx";
@@ -60,17 +61,50 @@ export const Navbar = () => {
         </NavbarBrand>
         <ul className="hidden lg:flex gap-4 justify-start ml-2">
           {siteConfig.navItems.map((item) => (
-            <NavbarItem key={item.href}>
-              <NextLink
-                className={clsx(
-                  linkStyles({ color: "foreground" }),
-                  "data-[active=true]:text-primary data-[active=true]:font-medium",
-                )}
-                color="foreground"
-                href={item.href}
-              >
-                {item.label}
-              </NextLink>
+            <NavbarItem key={item.label} className="flex items-center">
+              {item.href ? (
+                // Unificar Home con Entities y Transfers usando Button estilizado
+                <Button
+                  as={NextLink}
+                  href={item.href}
+                  disableRipple
+                  className="p-0 bg-transparent data-[hover=true]:bg-transparent h-auto font-medium text-base"
+                  radius="sm"
+                  variant="light"
+                >
+                  {item.label}
+                </Button>
+              ) : item.navItems ? (
+                // Elemento con menú desplegable simple
+                <div className="relative group">
+                  <Button
+                    disableRipple
+                    className="p-0 bg-transparent data-[hover=true]:bg-transparent h-auto font-medium text-base"
+                    radius="sm"
+                    variant="light"
+                  >
+                    {item.label}
+                  </Button>
+                  <div className="absolute top-full left-0 mt-2 w-64 bg-background opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                    <div className="py-1">
+                      {item.navItems.map((subItem) => (
+                        <NextLink
+                          key={subItem.href}
+                          className={clsx(
+                            linkStyles({ color: "foreground" }),
+                            "block px-4 py-2 text-sm hover:bg-default-100 transition-colors font-medium",
+                            "data-[active=true]:text-primary data-[active=true]:font-medium",
+                          )}
+                          color="foreground"
+                          href={subItem.href}
+                        >
+                          {subItem.label}
+                        </NextLink>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
             </NavbarItem>
           ))}
         </ul>
