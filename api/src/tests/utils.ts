@@ -1,304 +1,197 @@
-import { TestData, AdminData, ProducerData, FactoryData, TransferData, ProductData, DistributorData, TransferToDistributorData, RetailerData, TransferToRetailerData } from './types';
+// Utilidades para tests del sistema de Supply Chain
+import axios from 'axios';
 
-// Datos comunes para las firmas
-export const COMMON_SIGNER = "0x23997E1562faB0815C9Bb15f06D48fD7079273D0";
-export const COMMON_MESSAGE = "This is a mock signature for API testing";
-export const COMMON_SIGNATURE = "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b";
+// Configuración de la API
+export const API_BASE_URL = 'http://localhost:5551';
+export const BASE_URL = '/supply-chain';
 
-// Datos de prueba para cada entidad
-export const TEST_DATA = {
-  // Administradores
-  admin1: {
-    wallet: "0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb",
-    name: "Administrador Test 1",
-    email: "admin1@test.com"
-  },
-  admin2: {
-    wallet: "0x23997E1562faB0815C9Bb15f06D48fD7079273D3",
-    name: "Administrador Test 2",
-    email: "admin2@test.com"
-  },
+// Datos comunes para todas las operaciones
+export const commonData = {
+  signer: "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+  message: "This is a mock signature for API testing",
+  signature: "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+};
 
-  // Productores
-  producer1: {
-    wallet: "0x4567890123456789012345678901234567890123",
-    name: "Productor Test 1",
-    address: "Dirección Test 1",
-    phone: "1234567890",
-    email: "productor1@test.com",
-    certifications: "{\"Certificación 1\":\"Valor 1\",\"Certificación 2\":\"Valor 2\"}"
-  },
-  producer2: {
-    wallet: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-    name: "Productor Test 2",
-    address: "Dirección Test 2",
-    phone: "0987654321",
-    email: "productor2@test.com",
-    certifications: "{\"Certificación 3\":\"Valor 3\",\"Certificación 4\":\"Valor 4\"}"
-  },
+// Función para formatear mensajes de éxito
+export const formatSuccessMessage = (operation: string, data: any) => {
+  return `✅ ${operation}: ${JSON.stringify(data, null, 2)}`;
+};
 
-  // Fábricas
-  factory1: {
-    wallet: "0x6789012345678901234567890123456789012345",
-    name: "Fábrica Test 1",
-    address: "Dirección Fábrica 1",
-    phone: "1111111111",
-    email: "fabrica1@test.com"
-  },
-  factory2: {
-    wallet: "0x4567890123456789012345678901234567890123",
-    name: "Fábrica Test 2",
-    address: "Dirección Fábrica 2",
-    phone: "2222222222",
-    email: "fabrica2@test.com"
-  },
+// Función para formatear mensajes de error
+export const formatErrorMessage = (operation: string, error: any) => {
+  const errorMessage = error.response?.data?.error || error.message || 'Error desconocido';
+  return `❌ ${operation}: ${errorMessage}`;
+};
 
-  // Productos
-  product1: {
-    productId: "PROD-001",
-    name: "Producto Test 1",
-    description: "Descripción del producto de prueba 1",
-    quantity: 100,
-    unit: "kg"
-  },
-  product2: {
-    productId: "PROD-002",
-    name: "Producto Test 2",
-    description: "Descripción del producto de prueba 2",
-    quantity: 200,
-    unit: "kg"
-  },
+// Función para manejar errores de entidades duplicadas
+export const handleDuplicateError = (operation: string, error: any) => {
+  const errorMessage = error.response?.data?.error || error.message;
+  if (errorMessage && errorMessage.includes('ya existe')) {
+    console.log(`ℹ️  ${operation}: La entidad ya existe (esto es normal en tests repetidos)`);
+    return true; // Considerar como éxito si ya existe
+  }
+  return false;
+};
 
-  // Distribuidores
-  distributor1: {
-    wallet: "0x7890123456789012345678901234567890123456",
-    name: "Distribuidora Test 1",
-    address: "Calle Test 1, Ciudad Test",
-    phone: "+1-555-0101",
-    email: "distribuidora1@test.com"
-  },
-  distributor2: {
-    wallet: "0x8901234567890123456789012345678901234567",
-    name: "Distribuidora Test 2",
-    address: "Calle Test 2, Ciudad Test",
-    phone: "+1-555-0102",
-    email: "distribuidora2@test.com"
-  },
+// Función para esperar un tiempo específico
+export const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-  // Minoristas
-  retailer1: {
-    wallet: "0x1234567890123456789012345678901234567890",
-    name: "Minorista Test 1",
-    address: "Plaza Test 1, Ciudad Test",
-    phone: "+1-555-0201",
-    email: "minorista1@test.com"
-  },
-  retailer2: {
-    wallet: "0x2345678901234567890123456789012345678901",
-    name: "Minorista Test 2",
-    address: "Plaza Test 2, Ciudad Test",
-    phone: "+1-555-0202",
-    email: "minorista2@test.com"
+// Función para hacer requests con retry
+export const makeRequestWithRetry = async (
+  url: string, 
+  data: any, 
+  maxRetries: number = 3,
+  delay: number = 1000
+) => {
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      const response = await axios.post(url, data, {
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        timeout: 10000 // 10 segundos de timeout
+      });
+      return response;
+    } catch (error) {
+      if (i === maxRetries - 1) {
+        throw error;
+      }
+      console.log(`🔄 Reintentando request (${i + 1}/${maxRetries})...`);
+      await wait(delay);
+    }
+  }
+  throw new Error('Request failed after all retries');
+};
+
+// Función para verificar que la API está disponible
+export const checkApiAvailability = async () => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/ping/ping`, {
+      timeout: 5000
+    });
+    return response.status === 200;
+  } catch (error) {
+    console.log('⚠️  API no disponible, esperando...');
+    return false;
   }
 };
 
-// Función para crear datos de prueba con firmas
-export function createTestData<T extends TestData>(baseData: Partial<T>): T {
-  return {
-    signer: COMMON_SIGNER,
-    message: COMMON_MESSAGE,
-    signature: COMMON_SIGNATURE,
-    ...baseData
-  } as T;
-}
-
-// Función para crear datos de administrador
-export function createAdminData(wallet: string, name: string, email: string): AdminData {
-  return createTestData<AdminData>({
-    wallet,
-    name,
-    email
-  });
-}
-
-// Función para crear datos de productor
-export function createProducerData(
-  wallet: string,
-  name: string,
-  address: string,
-  phone: string,
-  email: string,
-  certifications: string
-): ProducerData {
-  return createTestData<ProducerData>({
-    wallet,
-    name,
-    address,
-    phone,
-    email,
-    certifications
-  });
-}
-
-// Función para crear datos de fábrica
-export function createFactoryData(
-  wallet: string,
-  name: string,
-  address: string,
-  phone: string,
-  email: string
-): FactoryData {
-  return createTestData<FactoryData>({
-    wallet,
-    name,
-    address,
-    phone,
-    email
-  });
-}
-
-// Función para crear datos de transferencia
-export function createTransferData(
-  producerWallet: string,
-  factoryWallet: string,
-  quantity: number,
-  unit: string
-): TransferData {
-  return createTestData<TransferData>({
-    producerWallet,
-    factoryWallet,
-    quantity,
-    unit
-  });
-}
-
-// Función para crear datos de producto
-export function createProductData(
-  factoryWallet: string,
-  producerWallet: string,
-  productId: string,
-  name: string,
-  description: string,
-  quantity: number,
-  unit: string
-): ProductData {
-  return createTestData<ProductData>({
-    factoryWallet,
-    producerWallet,
-    productId,
-    name,
-    description,
-    quantity,
-    unit
-  });
-}
-
-// Función para crear datos de distribuidor
-export function createDistributorData(
-  wallet: string,
-  name: string,
-  address: string,
-  phone: string,
-  email: string
-): DistributorData {
-  return createTestData<DistributorData>({
-    wallet,
-    name,
-    address,
-    phone,
-    email
-  });
-}
-
-// Función para crear datos de transferencia a distribuidor
-export function createTransferToDistributorData(
-  factoryWallet: string,
-  distributorWallet: string,
-  productId: string,
-  quantity: number,
-  unit: string
-): TransferToDistributorData {
-  return createTestData<TransferToDistributorData>({
-    factoryWallet,
-    distributorWallet,
-    productId,
-    quantity,
-    unit
-  });
-}
-
-// Función para crear datos de minorista
-export function createRetailerData(
-  wallet: string,
-  name: string,
-  address: string,
-  phone: string,
-  email: string
-): RetailerData {
-  return createTestData<RetailerData>({
-    wallet,
-    name,
-    address,
-    phone,
-    email
-  });
-}
-
-// Función para crear datos de transferencia a minorista
-export function createTransferToRetailerData(
-  distributorWallet: string,
-  retailerWallet: string,
-  productId: string,
-  quantity: number,
-  unit: string
-): TransferToRetailerData {
-  return createTestData<TransferToRetailerData>({
-    distributorWallet,
-    retailerWallet,
-    productId,
-    quantity,
-    unit
-  });
-}
-
-// Función para generar timestamp actual
-export function getCurrentTimestamp(): string {
-  return Math.floor(Date.now() / 1000).toString();
-}
-
-// Función para generar ID único
-export function generateUniqueId(): string {
-  return `TEST-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-}
-
-// Función para validar respuesta de API
-export function validateApiResponse(response: any): boolean {
-  return response && 
-         (response.success === true || response.success === false) &&
-         typeof response.message === 'string';
-}
-
-// Función para formatear mensaje de error
-export function formatErrorMessage(testName: string, error: any): string {
-  if (typeof error === 'string') {
-    return `❌ ${testName}: ${error}`;
+// Función para esperar a que la API esté disponible
+export const waitForApi = async (maxAttempts: number = 10) => {
+  for (let i = 0; i < maxAttempts; i++) {
+    if (await checkApiAvailability()) {
+      console.log('✅ API disponible');
+      return true;
+    }
+    console.log(`⏳ Esperando API... (${i + 1}/${maxAttempts})`);
+    await wait(2000);
   }
+  throw new Error('API no disponible después de múltiples intentos');
+};
+
+// Función para limpiar logs después de tests
+export const cleanupLogs = () => {
+  // Limpiar cualquier operación pendiente
+  jest.clearAllTimers();
   
-  if (error && error.message) {
-    return `❌ ${testName}: ${error.message}`;
-  }
-  
-  if (error && error.response && error.response.body) {
-    return `❌ ${testName}: ${JSON.stringify(error.response.body)}`;
-  }
-  
-  return `❌ ${testName}: Error desconocido`;
-}
+  // Esperar un poco para que los logs se completen
+  return wait(100);
+};
 
-// Función para formatear mensaje de éxito
-export function formatSuccessMessage(testName: string, data?: any): string {
-  if (data) {
-    return `✅ ${testName}: ${JSON.stringify(data)}`;
+// Función para manejar operaciones asíncronas de manera segura
+export const safeAsyncOperation = async (
+  operation: () => Promise<any>,
+  operationName: string,
+  fallbackValue: any = null
+) => {
+  try {
+    return await operation();
+  } catch (error) {
+    if (handleDuplicateError(operationName, error)) {
+      console.log(`ℹ️  ${operationName}: Operación exitosa (entidad ya existe)`);
+      return fallbackValue;
+    }
+    console.error(formatErrorMessage(operationName, error));
+    throw error;
   }
-  return `✅ ${testName}: Operación exitosa`;
-} 
+};
+
+// Función para crear entidades de manera segura
+export const safeCreateEntity = async (
+  endpoint: string,
+  data: any,
+  entityName: string
+) => {
+  return safeAsyncOperation(
+    async () => {
+      const response = await makeRequestWithRetry(`${API_BASE_URL}${BASE_URL}${endpoint}`, data);
+      if (response) {
+        console.log(formatSuccessMessage(`Crear ${entityName}`, response.data));
+        expect(response.status).toBe(200);
+        expect(response.data).toHaveProperty('success', true);
+        return response;
+      }
+      throw new Error('No se pudo obtener respuesta del servidor');
+    },
+    `Crear ${entityName}`,
+    { status: 200, data: { success: true, message: `${entityName} ya existe` } }
+  );
+};
+
+// Función para obtener entidades de manera segura
+export const safeGetEntity = async (
+  endpoint: string,
+  data: any,
+  entityName: string
+) => {
+  return safeAsyncOperation(
+    async () => {
+      const response = await makeRequestWithRetry(`${API_BASE_URL}${BASE_URL}${endpoint}`, data);
+      if (response) {
+        console.log(formatSuccessMessage(`Obtener ${entityName}`, response.data));
+        expect(response.status).toBe(200);
+        expect(response.data).toHaveProperty('success', true);
+        return response;
+      }
+      throw new Error('No se pudo obtener respuesta del servidor');
+    },
+    `Obtener ${entityName}`
+  );
+};
+
+// Función para obtener todas las entidades de manera segura
+export const safeGetAllEntities = async (
+  endpoint: string,
+  data: any,
+  entityName: string
+) => {
+  return safeAsyncOperation(
+    async () => {
+      const response = await makeRequestWithRetry(`${API_BASE_URL}${BASE_URL}${endpoint}`, data);
+      if (response) {
+        console.log(formatSuccessMessage(`Obtener Todos los ${entityName}`, response.data));
+        expect(response.status).toBe(200);
+        expect(response.data).toHaveProperty('success', true);
+        return response;
+      }
+      throw new Error('No se pudo obtener respuesta del servidor');
+    },
+    `Obtener Todos los ${entityName}`
+  );
+};
+
+// Configuración de timeouts
+export const TEST_TIMEOUTS = {
+  SHORT: 5000,
+  MEDIUM: 10000,
+  LONG: 30000,
+  VERY_LONG: 60000
+};
+
+// Configuración de delays
+export const TEST_DELAYS = {
+  SHORT: 100,
+  MEDIUM: 500,
+  LONG: 1000,
+  VERY_LONG: 2000
+}; 

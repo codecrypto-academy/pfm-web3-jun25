@@ -1,15 +1,94 @@
 @BASE_URL = http://localhost:5551
 @SUPPLY_CHAIN_URL = {{BASE_URL}}/supply-chain
 
+# Certificados de autenticación
+@CERT_ADMIN = -----BEGIN CERTIFICATE-----
+MIICpzCCAk2gAwIBAgIUZe9fpW8iw8HcazEuMaGWb+PHp60wCgYIKoZIzj0EAwIw
+cDELMAkGA1UEBhMCVVMxFzAVBgNVBAgTDk5vcnRoIENhcm9saW5hMQ8wDQYDVQQH
+EwZEdXJoYW0xGTAXBgNVBAoTEG9yZzEuZXhhbXBsZS5jb20xHDAaBgNVBAMTE2Nh
+Lm9yZzEuZXhhbXBsZS5jb20wHhcNMjUwNzA5MDk0NDAwWhcNMjYwNzA5MDk0OTAw
+WjBgMQswCQYDVQQGEwJVUzEXMBUGA1UECBMOTm9ydGggQ2Fyb2xpbmExFDASBgNV
+BAoTC0h5cGVybGVkZ2VyMQ4wDAYDVQQLEwVhZG1pbjESMBAGA1UEAxMJb3JnMWFk
+bWluMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEj+75c+zv3xne1wGy0aPBGxQh
+3IvxUMZOhVLTqMItFEbU45fVVUwLfyI2ozGx+IUcJJdZObIQo86urr/nqI61z6OB
+1DCB0TAOBgNVHQ8BAf8EBAMCB4AwDAYDVR0TAQH/BAIwADAdBgNVHQ4EFgQUZiN2
+yDRU0k2e1dCMLWCBPAGJPkswHwYDVR0jBBgwFoAUYoTaV7oXcX/Lcosj1PRrXiVq
+j4gwFAYDVR0RBA0wC4IJR2lnYUJlYXN0MFsGCCoDBAUGBwgBBE97ImF0dHJzIjp7
+ImhmLkFmZmlsaWF0aW9uIjoiIiwiaGYuRW5yb2xsbWVudElEIjoib3JnMWFkbWlu
+IiwiaGYuVHlwZSI6ImFkbWluIn19MAoGCCqGSM49BAMCA0gAMEUCIQCnVhnGJtwI
+ntjkLe8woyzmYuvR3eLO14Z6+Y8H0rXamwIgNAEupGeMbeftvvEp8xcE2vGxbS6C
+GYsKnotuAqr+TNg=
+-----END CERTIFICATE-----
 
+@CERT_USER = -----BEGIN CERTIFICATE-----
+MIICMjCCAZmgAwIBAgIUJx8EhsVa2yJjRCgZ2Y6SWA2gUy0wCgYIKoZIzj0EAwIw
+czELMAkGA1UEBhMCVVMxDTALBgNVBAgTBkFVU1RpbjEQMA4GA1UEBxMHTXVzdGFu
+ZzEMMAoGA1UEChMDSUJNMRAwDgYDVQQLEwdUZXN0T3JnMQ4wDAYDVQQDEwVDQS5v
+cmcxLmV4YW1wbGUuY29tMB4XDTI0MDcwOTIwMDAwMFoXDTI1MDcwOTIwMDAwMFow
+czELMAkGA1UEBhMCVVMxDTALBgNVBAgTBkFVU1RpbjEQMA4GA1UEBxMHTXVzdGFu
+ZzEMMAoGA1UEChMDSUJNMRAwDgYDVQQLEwdUZXN0T3JnMQ4wDAYDVQQDEwVDQS5v
+cmcxLmV4YW1wbGUuY29tMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2ADXkpY7
+XCPvRqWC5DqWKqN1YzL7PmCpqRzBUJieELmY3Hg0mWgQVVj9LmiM564m5+QmSJqJ
+v6zJkqAg7qOBpzCBpDAOBgNVHQ8BAf8EBAMCBaAwHQYDVR0lBBYwFAYIKwYBBQUH
+AwIGCCsGAQUFBwMBMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFPpeLudwD/8o
+qB8l5bqJfQW8NyxLMB8GA1UdIwQYMBaAFPpeLudwD/8oqB8l5bqJfQW8NyxLMAoG
+CCqGSM49BAMCA0gAMEUCIQDMKwYtq+2zHk2QKCE5T8jPTHw/RvlBFR4NarjLFrc0
+2wIgfB8i4HjojMNE8+hL4Vs1P6KJqwH1qr6tC3DQfGqKc/k=
+-----END CERTIFICATE-----
+
+# Headers de autenticación
+@AUTH_HEADER_ADMIN = x-client-certificate: {{CERT_ADMIN}}
+@AUTH_HEADER_USER = x-client-certificate: {{CERT_USER}}
+
+
+
+##############################
+### AUTHENTICATION TESTS
+##############################
+
+### 1. Verificar certificado de administrador
+POST {{SUPPLY_CHAIN_URL}}/auth/verify-cert
+Content-Type: application/json
+{{AUTH_HEADER_ADMIN}}
+
+### 2. Probar autenticación de administrador
+POST {{SUPPLY_CHAIN_URL}}/auth/test-auth
+Content-Type: application/json
+{{AUTH_HEADER_ADMIN}}
+
+### 3. Acceso exclusivo de administrador
+GET {{SUPPLY_CHAIN_URL}}/auth/admin-only
+{{AUTH_HEADER_ADMIN}}
+
+### 4. Verificar certificado de usuario regular
+POST {{SUPPLY_CHAIN_URL}}/auth/verify-cert
+Content-Type: application/json
+{{AUTH_HEADER_USER}}
+
+### 5. Probar autenticación de usuario regular
+POST {{SUPPLY_CHAIN_URL}}/auth/test-auth
+Content-Type: application/json
+{{AUTH_HEADER_USER}}
+
+### 6. Acceso de productor con usuario regular
+GET {{SUPPLY_CHAIN_URL}}/auth/producer-only
+{{AUTH_HEADER_USER}}
+
+### 7. Obtener roles disponibles
+GET {{SUPPLY_CHAIN_URL}}/auth/roles
+
+### 8. Probar sin certificado (debe fallar)
+POST {{SUPPLY_CHAIN_URL}}/auth/test-auth
+Content-Type: application/json
 
 ##############################
 ### ADMINS REQUESTS
 ##############################
 
 ### 1. Init admin
-POST {{SUPPLY_CHAIN_URL}}/init-admin
+POST {{SUPPLY_CHAIN_URL}}/admin/init-admin
 Content-Type: application/json
+{{AUTH_HEADER_ADMIN}}
 
 {
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
@@ -19,8 +98,9 @@ Content-Type: application/json
 
 
 ### 2. Create admin 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
-POST {{SUPPLY_CHAIN_URL}}/create-admin
+POST {{SUPPLY_CHAIN_URL}}/admin/create-admin
 Content-Type: application/json
+{{AUTH_HEADER_ADMIN}}
 
 {
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
@@ -33,7 +113,7 @@ Content-Type: application/json
 
 
 ### Optional: Create admin 0x23997E1562faB0815C9Bb15f06D48fD7079273D3
-POST {{SUPPLY_CHAIN_URL}}/create-admin
+POST {{SUPPLY_CHAIN_URL}}/admin/create-admin
 Content-Type: application/json
 
 {
@@ -47,7 +127,7 @@ Content-Type: application/json
 
 
 ### 3. Get admin
-POST {{SUPPLY_CHAIN_URL}}/get-admin
+POST {{SUPPLY_CHAIN_URL}}/admin/get-admin
 Content-Type: application/json
 
 {
@@ -59,7 +139,7 @@ Content-Type: application/json
 
 
 ### 4. Get admin
-POST {{SUPPLY_CHAIN_URL}}/get-admin
+POST {{SUPPLY_CHAIN_URL}}/admin/get-admin
 Content-Type: application/json
 
 {
@@ -71,7 +151,7 @@ Content-Type: application/json
 
 
 ### 5. Get all admins
-POST {{SUPPLY_CHAIN_URL}}/get-all-admins
+POST {{SUPPLY_CHAIN_URL}}/admin/get-all-admins
 Content-Type: application/json
 
 {
@@ -82,7 +162,7 @@ Content-Type: application/json
 
 
 ### 5.1. Get all admins by 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
-POST {{SUPPLY_CHAIN_URL}}/get-all-admins
+POST {{SUPPLY_CHAIN_URL}}/admin/get-all-admins
 Content-Type: application/json
 
 {
@@ -93,7 +173,7 @@ Content-Type: application/json
 
 
 ### 6. Update admin by wallet 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
-PUT {{SUPPLY_CHAIN_URL}}/update-admin
+PUT {{SUPPLY_CHAIN_URL}}/admin/update-admin
 Content-Type: application/json
 
 {
@@ -107,7 +187,7 @@ Content-Type: application/json
 
 
 ### 7. Delete admin 0x1Be31A94361a391bBaFB2a4CCd704F57dc04d4bb
-DELETE {{SUPPLY_CHAIN_URL}}/admin
+DELETE {{SUPPLY_CHAIN_URL}}/admin/delete-admin
 Content-Type: application/json
 
 {
@@ -126,8 +206,9 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init producer
-POST {{SUPPLY_CHAIN_URL}}/init-producer
+POST {{SUPPLY_CHAIN_URL}}/producer/init-producer
 Content-Type: application/json
+{{AUTH_HEADER_USER}}
 
 {
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
@@ -138,8 +219,9 @@ Content-Type: application/json
 
 
 ### 2. Create producer 0x4567890123456789012345678901234567890123
-POST {{SUPPLY_CHAIN_URL}}/create-producer
+POST {{SUPPLY_CHAIN_URL}}/producer/create-producer
 Content-Type: application/json
+{{AUTH_HEADER_USER}}
 
 {
   "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
@@ -155,7 +237,7 @@ Content-Type: application/json
 
 
 ### 2.1. Create producer 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
-POST {{SUPPLY_CHAIN_URL}}/create-producer
+POST {{SUPPLY_CHAIN_URL}}/producer/create-producer
 Content-Type: application/json
 
 {
@@ -172,7 +254,7 @@ Content-Type: application/json
 
 
 ### 3. Get producer by wallet
-POST {{SUPPLY_CHAIN_URL}}/get-producer
+POST {{SUPPLY_CHAIN_URL}}/producer/get-producer
 Content-Type: application/json
 
 {
@@ -196,7 +278,7 @@ Content-Type: application/json
 
 
 ### 4. Get all producers
-POST {{SUPPLY_CHAIN_URL}}/get-all-producers
+POST {{SUPPLY_CHAIN_URL}}/producer/get-all-producers
 Content-Type: application/json
 
 {
@@ -207,7 +289,7 @@ Content-Type: application/json
 
 
 ### 5. Update producer
-PUT {{SUPPLY_CHAIN_URL}}/update-producer
+PUT {{SUPPLY_CHAIN_URL}}/producer/update-producer
 Content-Type: application/json
 
 {
@@ -224,7 +306,7 @@ Content-Type: application/json
 
 
 ### 6. Delete producer
-DELETE {{SUPPLY_CHAIN_URL}}/delete-producer
+DELETE {{SUPPLY_CHAIN_URL}}/producer/delete-producer
 Content-Type: application/json
 
 {
@@ -243,7 +325,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init factory ledger
-POST {{SUPPLY_CHAIN_URL}}/init-factory
+POST {{SUPPLY_CHAIN_URL}}/factory/init-factory
 Content-Type: application/json
 
 {
@@ -254,7 +336,7 @@ Content-Type: application/json
 
 
 ### 2. Create factory
-POST {{SUPPLY_CHAIN_URL}}/create-factory
+POST {{SUPPLY_CHAIN_URL}}/factory/create-factory
 Content-Type: application/json
 
 {
@@ -270,7 +352,7 @@ Content-Type: application/json
 
 
 ### 3. Get factory by wallet
-POST {{SUPPLY_CHAIN_URL}}/get-factory
+POST {{SUPPLY_CHAIN_URL}}/factory/get-factory
 Content-Type: application/json
 
 {
@@ -282,7 +364,7 @@ Content-Type: application/json
 
 
 ### 4. Get all factories
-POST {{SUPPLY_CHAIN_URL}}/get-all-factories
+POST {{SUPPLY_CHAIN_URL}}/factory/get-all-factories
 Content-Type: application/json
 
 {
@@ -293,7 +375,7 @@ Content-Type: application/json
 
 
 ### 5. Update factory
-PUT {{SUPPLY_CHAIN_URL}}/update-factory
+PUT {{SUPPLY_CHAIN_URL}}/factory/update-factory
 Content-Type: application/json
 
 {
@@ -309,7 +391,7 @@ Content-Type: application/json
 
 
 ### 6. Delete factory
-DELETE {{SUPPLY_CHAIN_URL}}/delete-factory
+DELETE {{SUPPLY_CHAIN_URL}}/factory/delete-factory
 Content-Type: application/json
 
 {
@@ -327,7 +409,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init transfer to factory ledger
-POST {{SUPPLY_CHAIN_URL}}/init-transfer-to-factory
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/init-transfer-to-factory
 Content-Type: application/json
 
 {
@@ -337,7 +419,7 @@ Content-Type: application/json
 }
 
 ### 2. Create transfer
-POST {{SUPPLY_CHAIN_URL}}/create-transfer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/create-transfer
 Content-Type: application/json
 
 {
@@ -351,7 +433,7 @@ Content-Type: application/json
 }
 
 ### 2.1. Create transfer from producer to factory
-POST {{SUPPLY_CHAIN_URL}}/create-transfer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/create-transfer
 Content-Type: application/json
 
 {
@@ -366,7 +448,7 @@ Content-Type: application/json
 
 
 ### 3. Get transfers by Producer and Factory
-POST {{SUPPLY_CHAIN_URL}}/get-transfer-by-producer-factory
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-transfer-by-producer-factory
 Content-Type: application/json
 
 {
@@ -378,7 +460,7 @@ Content-Type: application/json
 }
 
 ### 3.1. Get transfers by Producer and Factory and Day
-POST {{SUPPLY_CHAIN_URL}}/get-transfer-by-producer-factory-day
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-transfer-by-producer-factory-day
 Content-Type: application/json
 
 {
@@ -391,7 +473,7 @@ Content-Type: application/json
 }
 
 ### 3.2. Get transfers by Producer
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-producer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-transfers-by-producer
 Content-Type: application/json
 
 {
@@ -402,7 +484,7 @@ Content-Type: application/json
 }
 
 ### 3.3. Get transfers by Factory
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-factory
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-transfers-by-factory
 Content-Type: application/json
 
 {
@@ -414,7 +496,7 @@ Content-Type: application/json
 
 
 ### 4. Get all transfers
-POST {{SUPPLY_CHAIN_URL}}/get-all-transfers
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-all-transfers
 Content-Type: application/json
 
 {
@@ -424,7 +506,7 @@ Content-Type: application/json
 }
 
 ### 5. Get transfers by producer
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-producer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-transfers-by-producer
 Content-Type: application/json
 
 {
@@ -435,7 +517,7 @@ Content-Type: application/json
 }
 
 ### 6. Get transfers by factory
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-factory
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-factory/get-transfers-by-factory
 Content-Type: application/json
 
 {
@@ -447,7 +529,7 @@ Content-Type: application/json
 
 
 ### 7. Update transfer
-PUT {{SUPPLY_CHAIN_URL}}/update-transfer
+PUT {{SUPPLY_CHAIN_URL}}/transfer-to-factory/update-transfer
 Content-Type: application/json
 
 {
@@ -462,7 +544,7 @@ Content-Type: application/json
 }
 
 ### 8. Delete transfer
-DELETE {{SUPPLY_CHAIN_URL}}/delete-transfer
+DELETE {{SUPPLY_CHAIN_URL}}/transfer-to-factory/delete-transfer
 Content-Type: application/json
 
 {
@@ -484,7 +566,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init product ledger
-POST {{SUPPLY_CHAIN_URL}}/init-product
+POST {{SUPPLY_CHAIN_URL}}/product/init-product
 Content-Type: application/json
 
 {
@@ -494,7 +576,7 @@ Content-Type: application/json
 }
 
 ### 2. Create product
-POST {{SUPPLY_CHAIN_URL}}/create-product
+POST {{SUPPLY_CHAIN_URL}}/product/create-product
 Content-Type: application/json
 
 {
@@ -511,7 +593,7 @@ Content-Type: application/json
 }
 
 ### 2.1. Create product from factory
-POST {{SUPPLY_CHAIN_URL}}/create-product
+POST {{SUPPLY_CHAIN_URL}}/product/create-product
 Content-Type: application/json
 
 {
@@ -528,7 +610,7 @@ Content-Type: application/json
 }
 
 ### 3. Get product by ID
-POST {{SUPPLY_CHAIN_URL}}/get-product
+POST {{SUPPLY_CHAIN_URL}}/product/get-product
 Content-Type: application/json
 
 {
@@ -539,7 +621,7 @@ Content-Type: application/json
 }
 
 ### 4. Get all products
-POST {{SUPPLY_CHAIN_URL}}/get-all-products
+POST {{SUPPLY_CHAIN_URL}}/product/get-all-products
 Content-Type: application/json
 
 {
@@ -549,7 +631,7 @@ Content-Type: application/json
 }
 
 ### 5. Get products by factory
-POST {{SUPPLY_CHAIN_URL}}/get-products-by-factory
+POST {{SUPPLY_CHAIN_URL}}/product/get-products-by-factory
 Content-Type: application/json
 
 {
@@ -560,7 +642,7 @@ Content-Type: application/json
 }
 
 ### 5.1. Get products by factory (as factory)
-POST {{SUPPLY_CHAIN_URL}}/get-products-by-factory
+POST {{SUPPLY_CHAIN_URL}}/product/get-products-by-factory
 Content-Type: application/json
 
 {
@@ -571,7 +653,7 @@ Content-Type: application/json
 }
 
 ### 6. Get products by producer
-POST {{SUPPLY_CHAIN_URL}}/get-products-by-producer
+POST {{SUPPLY_CHAIN_URL}}/product/get-products-by-producer
 Content-Type: application/json
 
 {
@@ -582,7 +664,7 @@ Content-Type: application/json
 }
 
 ### 6.1. Get products by producer (as producer)
-POST {{SUPPLY_CHAIN_URL}}/get-products-by-producer
+POST {{SUPPLY_CHAIN_URL}}/product/get-products-by-producer
 Content-Type: application/json
 
 {
@@ -593,7 +675,7 @@ Content-Type: application/json
 }
 
 ### 7. Update product
-PUT {{SUPPLY_CHAIN_URL}}/update-product
+PUT {{SUPPLY_CHAIN_URL}}/product/update-product
 Content-Type: application/json
 
 {
@@ -608,7 +690,7 @@ Content-Type: application/json
 }
 
 ### 8. Delete product
-DELETE {{SUPPLY_CHAIN_URL}}/delete-product
+DELETE {{SUPPLY_CHAIN_URL}}/product/delete-product
 Content-Type: application/json
 
 {
@@ -629,7 +711,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init transfer to distributor ledger
-POST {{SUPPLY_CHAIN_URL}}/init-transfer-to-distributor
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/init-transfer-to-distributor
 Content-Type: application/json
 
 {
@@ -639,7 +721,7 @@ Content-Type: application/json
 }
 
 ### 2. Create transfer to distributor
-POST {{SUPPLY_CHAIN_URL}}/create-transfer-to-distributor
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/create-transfer-to-distributor
 Content-Type: application/json
 
 {
@@ -654,7 +736,7 @@ Content-Type: application/json
 }
 
 ### 3. Get transfer to distributor
-POST {{SUPPLY_CHAIN_URL}}/get-transfer-to-distributor
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/get-transfer-to-distributor
 Content-Type: application/json
 
 {
@@ -668,7 +750,7 @@ Content-Type: application/json
 }
 
 ### 4. Get all transfers to distributors
-POST {{SUPPLY_CHAIN_URL}}/get-all-transfers-to-distributor
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/get-all-transfers-to-distributor
 Content-Type: application/json
 
 {
@@ -678,7 +760,7 @@ Content-Type: application/json
 }
 
 ### 5. Get transfers by factory
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-factory-to-distributor
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/get-transfers-by-factory-to-distributor
 Content-Type: application/json
 
 {
@@ -689,7 +771,7 @@ Content-Type: application/json
 }
 
 ### 6. Get transfers by distributor
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-distributor-to-distributor
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/get-transfers-by-distributor-to-distributor
 Content-Type: application/json
 
 {
@@ -700,7 +782,7 @@ Content-Type: application/json
 }
 
 ### 7. Update transfer to distributor
-PUT {{SUPPLY_CHAIN_URL}}/update-transfer-to-distributor
+PUT {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/update-transfer-to-distributor
 Content-Type: application/json
 
 {
@@ -716,7 +798,7 @@ Content-Type: application/json
 }
 
 ### 8. Delete transfer to distributor
-DELETE {{SUPPLY_CHAIN_URL}}/delete-transfer-to-distributor
+DELETE {{SUPPLY_CHAIN_URL}}/transfer-to-distributor/delete-transfer-to-distributor
 Content-Type: application/json
 
 {
@@ -739,7 +821,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init distributor ledger
-POST {{SUPPLY_CHAIN_URL}}/init-distributor
+POST {{SUPPLY_CHAIN_URL}}/distributor/init-distributor
 Content-Type: application/json
 
 {
@@ -749,7 +831,7 @@ Content-Type: application/json
 }
 
 ### 2. Create distributor
-POST {{SUPPLY_CHAIN_URL}}/create-distributor
+POST {{SUPPLY_CHAIN_URL}}/distributor/create-distributor
 Content-Type: application/json
 
 {
@@ -764,7 +846,7 @@ Content-Type: application/json
 }
 
 ### 3. Get distributor
-POST {{SUPPLY_CHAIN_URL}}/get-distributor
+POST {{SUPPLY_CHAIN_URL}}/distributor/get-distributor
 Content-Type: application/json
 
 {
@@ -775,7 +857,7 @@ Content-Type: application/json
 }
 
 ### 4. Get all distributors
-POST {{SUPPLY_CHAIN_URL}}/get-all-distributors
+POST {{SUPPLY_CHAIN_URL}}/distributor/get-all-distributors
 Content-Type: application/json
 
 {
@@ -785,7 +867,7 @@ Content-Type: application/json
 }
 
 ### 5. Update distributor
-PUT {{SUPPLY_CHAIN_URL}}/update-distributor
+PUT {{SUPPLY_CHAIN_URL}}/distributor/update-distributor
 Content-Type: application/json
 
 {
@@ -800,7 +882,7 @@ Content-Type: application/json
 }
 
 ### 6. Delete distributor
-DELETE {{SUPPLY_CHAIN_URL}}/delete-distributor
+DELETE {{SUPPLY_CHAIN_URL}}/distributor/delete-distributor
 Content-Type: application/json
 
 {
@@ -820,7 +902,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init retailer ledger
-POST {{SUPPLY_CHAIN_URL}}/init-retailer
+POST {{SUPPLY_CHAIN_URL}}/retailer/init-retailer
 Content-Type: application/json
 
 {
@@ -830,7 +912,7 @@ Content-Type: application/json
 }
 
 ### 2. Create retailer
-POST {{SUPPLY_CHAIN_URL}}/create-retailer
+POST {{SUPPLY_CHAIN_URL}}/retailer/create-retailer
 Content-Type: application/json
 
 {
@@ -845,7 +927,7 @@ Content-Type: application/json
 }
 
 ### 3. Get retailer
-POST {{SUPPLY_CHAIN_URL}}/get-retailer
+POST {{SUPPLY_CHAIN_URL}}/retailer/get-retailer
 Content-Type: application/json
 
 {
@@ -856,7 +938,7 @@ Content-Type: application/json
 }
 
 ### 4. Get all retailers
-POST {{SUPPLY_CHAIN_URL}}/get-all-retailers
+POST {{SUPPLY_CHAIN_URL}}/retailer/get-all-retailers
 Content-Type: application/json
 
 {
@@ -866,7 +948,7 @@ Content-Type: application/json
 }
 
 ### 5. Update retailer
-PUT {{SUPPLY_CHAIN_URL}}/update-retailer
+PUT {{SUPPLY_CHAIN_URL}}/retailer/update-retailer
 Content-Type: application/json
 
 {
@@ -881,7 +963,7 @@ Content-Type: application/json
 }
 
 ### 6. Delete retailer
-DELETE {{SUPPLY_CHAIN_URL}}/delete-retailer
+DELETE {{SUPPLY_CHAIN_URL}}/retailer/delete-retailer
 Content-Type: application/json
 
 {
@@ -901,7 +983,7 @@ Content-Type: application/json
 ##############################
 
 ### 1. Init transfer to retailer ledger
-POST {{SUPPLY_CHAIN_URL}}/init-transfer-to-retailer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/init-transfer-to-retailer
 Content-Type: application/json
 
 {
@@ -911,7 +993,7 @@ Content-Type: application/json
 }
 
 ### 2. Create transfer to retailer
-POST {{SUPPLY_CHAIN_URL}}/create-transfer-to-retailer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/create-transfer-to-retailer
 Content-Type: application/json
 
 {
@@ -926,7 +1008,7 @@ Content-Type: application/json
 }
 
 ### 3. Get transfer to retailer
-POST {{SUPPLY_CHAIN_URL}}/get-transfer-to-retailer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/get-transfer-to-retailer
 Content-Type: application/json
 
 {
@@ -940,7 +1022,7 @@ Content-Type: application/json
 }
 
 ### 4. Get all transfers to retailers
-POST {{SUPPLY_CHAIN_URL}}/get-all-transfers-to-retailer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/get-all-transfers-to-retailer
 Content-Type: application/json
 
 {
@@ -950,7 +1032,7 @@ Content-Type: application/json
 }
 
 ### 5. Get transfers by distributor
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-distributor-to-retailer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/get-transfers-by-distributor-to-retailer
 Content-Type: application/json
 
 {
@@ -961,7 +1043,7 @@ Content-Type: application/json
 }
 
 ### 6. Get transfers by retailer
-POST {{SUPPLY_CHAIN_URL}}/get-transfers-by-retailer-to-retailer
+POST {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/get-transfers-by-retailer-to-retailer
 Content-Type: application/json
 
 {
@@ -972,7 +1054,7 @@ Content-Type: application/json
 }
 
 ### 7. Update transfer to retailer
-PUT {{SUPPLY_CHAIN_URL}}/update-transfer-to-retailer
+PUT {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/update-transfer-to-retailer
 Content-Type: application/json
 
 {
@@ -988,7 +1070,7 @@ Content-Type: application/json
 }
 
 ### 8. Delete transfer to retailer
-DELETE {{SUPPLY_CHAIN_URL}}/delete-transfer-to-retailer
+DELETE {{SUPPLY_CHAIN_URL}}/transfer-to-retailer/delete-transfer-to-retailer
 Content-Type: application/json
 
 {

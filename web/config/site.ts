@@ -42,15 +42,15 @@ export const siteConfig = {
       navItems: [
         {
           label: "Transfers to Factory",
-          href: "/transfers-to-factories",
+          href: "/transfers-to-factory",
         },
         {
           label: "Transfers to Distributor",
-          href: "/transfers-to-distributors",
+          href: "/transfers-to-distributor",
         },
         {
           label: "Transfers to Retailer",
-          href: "/transfers-to-retailers",
+          href: "/transfers-to-retailer",
         },
       ]
     }

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Script para inicializar todas las entidades del sistema de Supply Chain
-# Basado en los endpoints de inicialización definidos en api/requests.http
+# Basado en los endpoints de inicialización definidos en los routers de la API
 
 # Configuración
 BASE_URL="http://localhost:5551"
@@ -16,9 +16,13 @@ SIGNATURE="0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16a
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-echo -e "${YELLOW}🚀 Iniciando inicialización de entidades del Supply Chain...${NC}"
+echo -e "${BLUE}🚀 Iniciando inicialización de entidades del Supply Chain...${NC}"
+echo -e "${YELLOW}📋 Configuración:${NC}"
+echo -e "${YELLOW}   🔗 URL Base: ${BASE_URL}${NC}"
+echo -e "${YELLOW}   🔗 Supply Chain URL: ${SUPPLY_CHAIN_URL}${NC}"
 echo ""
 
 # Función para hacer requests y mostrar resultados
@@ -48,85 +52,85 @@ make_request() {
 }
 
 # 1. Inicializar Administradores
-echo -e "${YELLOW}👥 Inicializando Administradores...${NC}"
+echo -e "${BLUE}👥 Inicializando Administradores...${NC}"
 admin_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-admin" "Inicialización de Administradores" "$admin_data"
+make_request "/admin/init-admin" "Inicialización de Administradores" "$admin_data"
 
 # 2. Inicializar Productores
-echo -e "${YELLOW}🏭 Inicializando Productores...${NC}"
+echo -e "${BLUE}🏭 Inicializando Productores...${NC}"
 producer_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-producer" "Inicialización de Productores" "$producer_data"
+make_request "/producer/init-producer" "Inicialización de Productores" "$producer_data"
 
 # 3. Inicializar Fábricas
-echo -e "${YELLOW}🏢 Inicializando Fábricas...${NC}"
+echo -e "${BLUE}🏢 Inicializando Fábricas...${NC}"
 factory_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-factory" "Inicialización de Fábricas" "$factory_data"
+make_request "/factory/init-factory" "Inicialización de Fábricas" "$factory_data"
 
 # 4. Inicializar Transferencias a Fábricas
-echo -e "${YELLOW}📦 Inicializando Transferencias a Fábricas...${NC}"
+echo -e "${BLUE}📦 Inicializando Transferencias a Fábricas...${NC}"
 transfer_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-transfer-to-factory" "Inicialización de Transferencias a Fábricas" "$transfer_data"
+make_request "/transfer-to-factory/init-transfer-to-factory" "Inicialización de Transferencias a Fábricas" "$transfer_data"
 
 # 5. Inicializar Productos
-echo -e "${YELLOW}📦 Inicializando Productos...${NC}"
+echo -e "${BLUE}📦 Inicializando Productos...${NC}"
 product_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-product" "Inicialización de Productos" "$product_data"
+make_request "/product/init-product" "Inicialización de Productos" "$product_data"
 
 # 6. Inicializar Distribuidores
-echo -e "${YELLOW}🚚 Inicializando Distribuidores...${NC}"
+echo -e "${BLUE}🚚 Inicializando Distribuidores...${NC}"
 distributor_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-distributor" "Inicialización de Distribuidores" "$distributor_data"
+make_request "/distributor/init-distributor" "Inicialización de Distribuidores" "$distributor_data"
 
 # 7. Inicializar Transferencias a Distribuidores
-echo -e "${YELLOW}📦 Inicializando Transferencias a Distribuidores...${NC}"
+echo -e "${BLUE}📦 Inicializando Transferencias a Distribuidores...${NC}"
 transfer_distributor_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-transfer-to-distributor" "Inicialización de Transferencias a Distribuidores" "$transfer_distributor_data"
+make_request "/transfer-to-distributor/init-transfer-to-distributor" "Inicialización de Transferencias a Distribuidores" "$transfer_distributor_data"
 
 # 8. Inicializar Minoristas
-echo -e "${YELLOW}🏪 Inicializando Minoristas...${NC}"
+echo -e "${BLUE}🏪 Inicializando Minoristas...${NC}"
 retailer_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-retailer" "Inicialización de Minoristas" "$retailer_data"
+make_request "/retailer/init-retailer" "Inicialización de Minoristas" "$retailer_data"
 
 # 9. Inicializar Transferencias a Minoristas
-echo -e "${YELLOW}📦 Inicializando Transferencias a Minoristas...${NC}"
+echo -e "${BLUE}📦 Inicializando Transferencias a Minoristas...${NC}"
 transfer_retailer_data='{
   "signer": "'${SIGNER}'",
   "message": "'${MESSAGE}'",
   "signature": "'${SIGNATURE}'"
 }'
-make_request "/init-transfer-to-retailer" "Inicialización de Transferencias a Minoristas" "$transfer_retailer_data"
+make_request "/transfer-to-retailer/init-transfer-to-retailer" "Inicialización de Transferencias a Minoristas" "$transfer_retailer_data"
 
 echo -e "${GREEN}🎉 ¡Inicialización completada!${NC}"
 echo ""
@@ -143,3 +147,5 @@ echo "✅ Transferencias a Minoristas inicializadas"
 echo ""
 echo -e "${YELLOW}🔗 URL Base: ${BASE_URL}${NC}"
 echo -e "${YELLOW}🔗 Supply Chain URL: ${SUPPLY_CHAIN_URL}${NC}"
+echo ""
+echo -e "${BLUE}💡 Nota: Todas las rutas han sido actualizadas según la configuración actual de la API${NC}"

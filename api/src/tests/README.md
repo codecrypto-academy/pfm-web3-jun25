@@ -12,8 +12,8 @@ tests/
 ├── utils.ts                  # Utilidades y datos de prueba
 ├── basic.test.ts             # Tests básicos de verificación
 ├── supply-chain.test.ts      # Tests completos del sistema
-├── initialization.test.ts     # Tests de inicialización (futuro)
-└── admin.test.ts            # Tests específicos de administradores (futuro)
+├── initialization.test.ts     # Tests de inicialización
+└── admin.test.ts            # Tests específicos de administradores
 ```
 
 ## 🚀 Configuración
@@ -44,11 +44,23 @@ tests/
 - **Fase 2**: Administradores
 - **Fase 3**: Productores
 - **Fase 4**: Fábricas
-- **Fase 5**: Transferencias
+- **Fase 5**: Transferencias a Fábricas
 - **Fase 6**: Productos
 - **Fase 7**: Distribuidores
-- **Fase 8**: Minoristas
-- **Fase 9**: Verificación Final
+- **Fase 8**: Transferencias a Distribuidores
+- **Fase 9**: Minoristas
+- **Fase 10**: Transferencias a Minoristas
+- **Fase 11**: Verificación Final
+
+### 3. 🔧 Tests de Inicialización (`initialization.test.ts`)
+- Tests de inicialización de todas las entidades
+- Verificación de endpoints de inicialización
+- Validación de respuestas de inicialización
+
+### 4. 👥 Tests de Administradores (`admin.test.ts`)
+- Tests específicos para operaciones CRUD de administradores
+- Validación de datos y estructuras
+- Verificación de endpoints de administradores
 
 ## 🎯 Entidades Testeadas
 
@@ -57,42 +69,92 @@ tests/
 - ✅ Operaciones CRUD (Create, Read, Update, Delete)
 - ✅ Validación de wallets
 - ✅ Verificación de firmas
+- ✅ Endpoints: `/admin/*`
 
 ### 🏭 Productores
 - ✅ Configuración de datos
 - ✅ Operaciones CRUD
 - ✅ Validación de certificaciones
 - ✅ Verificación de información de contacto
+- ✅ Endpoints: `/producer/*`
 
 ### 🏢 Fábricas
 - ✅ Configuración de datos
 - ✅ Operaciones CRUD
 - ✅ Validación de información de contacto
 - ✅ Verificación de direcciones
+- ✅ Endpoints: `/factory/*`
 
-### 📦 Transferencias
+### 📦 Transferencias a Fábricas
 - ✅ Configuración de datos
 - ✅ Operaciones de transferencia
 - ✅ Validación de cantidades y unidades
 - ✅ Verificación de wallets de origen y destino
+- ✅ Endpoints: `/transfer-to-factory/*`
 
 ### 📦 Productos
 - ✅ Configuración de datos
 - ✅ Operaciones CRUD
 - ✅ Validación de IDs de producto
 - ✅ Verificación de información de producto
+- ✅ Endpoints: `/product/*`
 
 ### 🚚 Distribuidores
 - ✅ Configuración de datos
 - ✅ Operaciones CRUD
 - ✅ Validación de información de contacto
 - ✅ Verificación de direcciones
+- ✅ Endpoints: `/distributor/*`
+
+### 📦 Transferencias a Distribuidores
+- ✅ Configuración de datos
+- ✅ Operaciones de transferencia
+- ✅ Validación de cantidades y unidades
+- ✅ Verificación de wallets de origen y destino
+- ✅ Endpoints: `/transfer-to-distributor/*`
 
 ### 🏪 Minoristas
 - ✅ Configuración de datos
 - ✅ Operaciones CRUD
 - ✅ Validación de información de contacto
 - ✅ Verificación de direcciones
+- ✅ Endpoints: `/retailer/*`
+
+### 📦 Transferencias a Minoristas
+- ✅ Configuración de datos
+- ✅ Operaciones de transferencia
+- ✅ Validación de cantidades y unidades
+- ✅ Verificación de wallets de origen y destino
+- ✅ Endpoints: `/transfer-to-retailer/*`
+
+## 🔗 Estructura de Endpoints Actualizada
+
+### Rutas Base
+```
+/supply-chain/
+├── /admin/*                    # Operaciones de administradores
+├── /producer/*                 # Operaciones de productores
+├── /factory/*                  # Operaciones de fábricas
+├── /transfer-to-factory/*      # Transferencias a fábricas
+├── /product/*                  # Operaciones de productos
+├── /distributor/*              # Operaciones de distribuidores
+├── /transfer-to-distributor/*  # Transferencias a distribuidores
+├── /retailer/*                 # Operaciones de minoristas
+└── /transfer-to-retailer/*     # Transferencias a minoristas
+```
+
+### Endpoints de Inicialización
+```
+POST /supply-chain/admin/init-admin
+POST /supply-chain/producer/init-producer
+POST /supply-chain/factory/init-factory
+POST /supply-chain/transfer-to-factory/init-transfer-to-factory
+POST /supply-chain/product/init-product
+POST /supply-chain/distributor/init-distributor
+POST /supply-chain/transfer-to-distributor/init-transfer-to-distributor
+POST /supply-chain/retailer/init-retailer
+POST /supply-chain/transfer-to-retailer/init-transfer-to-retailer
+```
 
 ## 🛠️ Comandos de Ejecución
 
@@ -170,6 +232,11 @@ const commonData = {
 - Tipos de datos correctos
 - Formato de datos válido
 
+### Validación de Endpoints
+- Rutas correctas según configuración de API
+- Estructura de URLs consistente
+- Prefijos de rutas apropiados
+
 ## 🎨 Output Visual
 
 El sistema incluye output visual con emojis y colores:
@@ -179,6 +246,7 @@ El sistema incluye output visual con emojis y colores:
 - ❌ Tests fallidos
 - 📋 Información de progreso
 - 🎯 Verificaciones finales
+- 🔗 Configuración de endpoints
 
 ## 🔧 Configuración Avanzada
 
@@ -219,6 +287,11 @@ El archivo `tsconfig.test.json` incluye:
 - Verificación de códigos de estado
 - Comprobación de formato JSON
 
+### Errores de Endpoints
+- Verificación de rutas correctas
+- Validación de estructura de URLs
+- Comprobación de prefijos de rutas
+
 ## 📚 Próximos Pasos
 
 ### Tests Futuros
@@ -233,6 +306,20 @@ El archivo `tsconfig.test.json` incluye:
 - [ ] Tests de carga
 - [ ] Tests de regresión
 
+## ✅ Actualizaciones Recientes
+
+### Endpoints Actualizados
+- ✅ Todas las rutas han sido actualizadas según la configuración actual de la API
+- ✅ Endpoints de inicialización corregidos
+- ✅ Rutas CRUD actualizadas
+- ✅ Estructura de URLs consistente
+
+### Tests Mejorados
+- ✅ Tests de inicialización completos
+- ✅ Tests de administradores específicos
+- ✅ Tests del sistema completo actualizados
+- ✅ Validaciones de endpoints mejoradas
+
 ## 🤝 Contribución
 
 Para agregar nuevos tests:
@@ -241,6 +328,7 @@ Para agregar nuevos tests:
 2. Seguir la estructura de tests existente
 3. Incluir validaciones apropiadas
 4. Agregar documentación en este README
+5. Verificar que las rutas coinciden con la configuración actual de la API
 
 ## 📞 Soporte
 
@@ -248,4 +336,4 @@ Para problemas con los tests:
 1. Verificar que todas las dependencias están instaladas
 2. Ejecutar `npm install` si es necesario
 3. Verificar la configuración en `jest.config.js`
-4. Revisar los logs de error detallados 
+4. Confirmar que las rutas coinciden con `app.ts` 

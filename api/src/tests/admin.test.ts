@@ -37,12 +37,12 @@ describe('👥 Tests de Administradores', () => {
   describe('👤 Operaciones CRUD', () => {
     test('✅ Simular operaciones CREATE de administradores', () => {
       const createOperations = [
-        { endpoint: '/create-admin', method: 'POST', data: { wallet: '0x123', name: 'Admin 1', email: 'admin1@test.com' } },
-        { endpoint: '/create-admin', method: 'POST', data: { wallet: '0x456', name: 'Admin 2', email: 'admin2@test.com' } }
+        { endpoint: '/admin/create-admin', method: 'POST', data: { wallet: '0x123', name: 'Admin 1', email: 'admin1@test.com' } },
+        { endpoint: '/admin/create-admin', method: 'POST', data: { wallet: '0x456', name: 'Admin 2', email: 'admin2@test.com' } }
       ];
 
       createOperations.forEach(op => {
-        expect(op.endpoint).toBe('/create-admin');
+        expect(op.endpoint).toBe('/admin/create-admin');
         expect(op.method).toBe('POST');
         expect(op.data).toHaveProperty('wallet');
         expect(op.data).toHaveProperty('name');
@@ -54,13 +54,13 @@ describe('👥 Tests de Administradores', () => {
 
     test('✅ Simular operaciones READ de administradores', () => {
       const readOperations = [
-        { endpoint: '/get-admin', method: 'POST', data: { wallet: '0x123' } },
-        { endpoint: '/get-all-admins', method: 'POST', data: {} }
+        { endpoint: '/admin/get-admin', method: 'POST', data: { wallet: '0x123' } },
+        { endpoint: '/admin/get-all-admins', method: 'POST', data: {} }
       ];
 
       readOperations.forEach(op => {
         expect(op.method).toBe('POST');
-        expect(op.endpoint).toMatch(/^\/get/);
+        expect(op.endpoint).toMatch(/^\/admin\/get/);
       });
 
       console.log('✅ Operaciones READ de administradores verificadas');
@@ -68,7 +68,7 @@ describe('👥 Tests de Administradores', () => {
 
     test('✅ Simular operaciones UPDATE de administradores', () => {
       const updateOperation = {
-        endpoint: '/update-admin',
+        endpoint: '/admin/update-admin',
         method: 'PUT',
         data: {
           wallet: '0x123',
@@ -77,7 +77,7 @@ describe('👥 Tests de Administradores', () => {
         }
       };
 
-      expect(updateOperation.endpoint).toBe('/update-admin');
+      expect(updateOperation.endpoint).toBe('/admin/update-admin');
       expect(updateOperation.method).toBe('PUT');
       expect(updateOperation.data).toHaveProperty('wallet');
 
@@ -86,12 +86,12 @@ describe('👥 Tests de Administradores', () => {
 
     test('✅ Simular operaciones DELETE de administradores', () => {
       const deleteOperation = {
-        endpoint: '/admin',
+        endpoint: '/admin/admin',
         method: 'DELETE',
         data: { wallet: '0x123' }
       };
 
-      expect(deleteOperation.endpoint).toBe('/admin');
+      expect(deleteOperation.endpoint).toBe('/admin/admin');
       expect(deleteOperation.method).toBe('DELETE');
       expect(deleteOperation.data).toHaveProperty('wallet');
 

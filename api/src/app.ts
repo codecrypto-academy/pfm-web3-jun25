@@ -12,6 +12,8 @@ import distributorRouter from './routes/distributor.router';
 import retailerRouter from './routes/retailer.router';
 import transferToRetailerRouter from './routes/transfertoretailer.router';
 import { signMessage } from './services/signing.service';
+import { authMiddleware } from './middleware/auth.middleware';
+import authRouter from './routes/auth.router';
 
 const PORT = process.env.PORT || 5551;
 
@@ -31,7 +33,11 @@ const init = async () => {
   console.log(signature);
 }
 
+// Rutas públicas (sin autenticación)
 app.use('', pingRouter);
+app.use('/supply-chain/auth', authRouter);
+
+// Rutas protegidas con autenticación por certificados
 app.use('/supply-chain/admin', adminRouter);
 app.use('/supply-chain/producer', producerRouter);
 app.use('/supply-chain/factory', factoryRouter);

@@ -15,7 +15,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('👥 Inicializar Administradores', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-admin`)
+          .post(`${BASE_URL}/admin/init-admin`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -31,7 +31,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('🏭 Inicializar Productores', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-producer`)
+          .post(`${BASE_URL}/producer/init-producer`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -47,7 +47,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('🏢 Inicializar Fábricas', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-factory`)
+          .post(`${BASE_URL}/factory/init-factory`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -63,7 +63,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('📦 Inicializar Transferencias a Fábricas', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-transfer-to-factory`)
+          .post(`${BASE_URL}/transfer-to-factory/init-transfer-to-factory`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -79,7 +79,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('📦 Inicializar Productos', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-product`)
+          .post(`${BASE_URL}/product/init-product`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -95,7 +95,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('🚚 Inicializar Distribuidores', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-distributor`)
+          .post(`${BASE_URL}/distributor/init-distributor`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -111,7 +111,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('📦 Inicializar Transferencias a Distribuidores', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-transfer-to-distributor`)
+          .post(`${BASE_URL}/transfer-to-distributor/init-transfer-to-distributor`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -127,7 +127,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('🏪 Inicializar Minoristas', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-retailer`)
+          .post(`${BASE_URL}/retailer/init-retailer`)
           .send(initData)
           .expect('Content-Type', /json/);
 
@@ -143,7 +143,7 @@ describe('🚀 Sistema de Inicialización - Supply Chain', () => {
     test('📦 Inicializar Transferencias a Minoristas', async () => {
       try {
         const response = await request(app)
-          .post(`${BASE_URL}/init-transfer-to-retailer`)
+          .post(`${BASE_URL}/transfer-to-retailer/init-transfer-to-retailer`)
           .send(initData)
           .expect('Content-Type', /json/);
 
