@@ -5,6 +5,7 @@
   "main": "dist/app.js",
   "scripts": {
     "start": "tsc && node --inspect dist/app.js",
+    "start:na": "tsc && node --inspect dist/appNA.js",
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",

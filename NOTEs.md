@@ -31,3 +31,38 @@ Hay que dar con la forma de que al consultar la fecha la cadena coincida en año
 
 
 
+### Comprobación de la API Auth con curl: 
+```bash
+curl -v -X POST \
+  http://localhost:5551/supply-chain/auth/test-auth \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/ca/ca.org1.example.com-cert.pem | tr -d '\n')"
+```
+
+
+
+cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/ca/ca.org1.example.com-cert.pem
+
+```bash
+curl -X POST http://localhost:5551/supply-chain/admin/get-all-admins \
+  -H "Content-Type: application/json" \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/ca/ca.org1.example.com-cert.pem | tr -d '\n')" \
+  -d '{
+    "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+    "message": "This is a mock signature for API testing",
+    "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+  }'
+```
+
+```bash
+curl -v -X POST http://localhost:5551/supply-chain/admin/get-all-admins \
+  -H "Content-Type: application/json" \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem | tr -d '\n')" \
+  -d '{
+    "signer": "0x23997E1562faB0815C9Bb15f06D48fD7079273D0",
+    "message": "This is a mock signature for API testing",
+    "signature": "0x5bbc257cf30e3c7ab7718a921c731b9866ec8325b412181eb0055394d21a861a16ae210100a91be754c78eff167a2bda800f3127155e4958e5e385a58213b6fa1b"
+  }'
+
+```
+  
+

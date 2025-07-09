@@ -3,8 +3,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { certificateService, CertificateInfo } from '../services/certificate.service';
 
-// Roles y permisos
-const ROLE_PERMISSIONS: { [key: string]: string[] } = {
+// Certificados conocidos y sus permisos (solo para referencia, el servicio principal maneja esto)
+const CERTIFICATE_PERMISSIONS: { [key: string]: string[] } = {
+  'org1admin': ['admin', 'producer', 'factory', 'distributor', 'retailer'],
   'Admin@org1.example.com': ['admin', 'producer', 'factory', 'distributor', 'retailer'],
   'User1@org1.example.com': ['producer', 'factory', 'distributor', 'retailer'],
   'default': ['read']
@@ -30,6 +31,7 @@ export class CertificateAuthMiddleware {
       const clientCert = req.headers['x-client-certificate'] as string;
       
       if (!clientCert) {
+        console.log('🔒 Certificado requerido');
         res.status(401).json({
           success: false,
           message: '🔒 Certificado requerido',
@@ -42,6 +44,7 @@ export class CertificateAuthMiddleware {
       const certDetails = certificateService.getCertificateDetails(clientCert);
       
       if (!certDetails.isValid) {
+        console.log('🔒 Certificado inválido');
         res.status(401).json({
           success: false,
           message: '🔒 Certificado inválido',
@@ -51,6 +54,7 @@ export class CertificateAuthMiddleware {
       }
 
       if (!certDetails.info) {
+        console.log('🔒 Error procesando certificado');
         res.status(401).json({
           success: false,
           message: '🔒 Error procesando certificado',
@@ -88,6 +92,7 @@ export class CertificateAuthMiddleware {
   public requirePermission = (requiredPermission: string) => {
     return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
       if (!req.user) {
+        console.log('🔒 Usuario no autenticado');
         res.status(401).json({
           success: false,
           message: '🔒 Usuario no autenticado',
@@ -97,6 +102,7 @@ export class CertificateAuthMiddleware {
       }
 
       if (!req.user.permissions.includes(requiredPermission)) {
+        console.log('🔒 Acceso denegado');
         res.status(403).json({
           success: false,
           message: '🚫 Acceso denegado',
@@ -117,6 +123,7 @@ export class CertificateAuthMiddleware {
   public requireAnyPermission = (requiredPermissions: string[]) => {
     return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
       if (!req.user) {
+        console.log('🔒 Usuario no autenticado');
         res.status(401).json({
           success: false,
           message: '🔒 Usuario no autenticado',
@@ -130,6 +137,7 @@ export class CertificateAuthMiddleware {
       );
 
       if (!hasPermission) {
+        console.log('🔒 Acceso denegado');
         res.status(403).json({
           success: false,
           message: '🚫 Acceso denegado',
@@ -149,6 +157,7 @@ export class CertificateAuthMiddleware {
    */
   public requireAdmin = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
+      console.log('🔒 Usuario no autenticado');
       res.status(401).json({
         success: false,
         message: '🔒 Usuario no autenticado',
@@ -158,6 +167,7 @@ export class CertificateAuthMiddleware {
     }
 
     if (!req.user.permissions.includes('admin')) {
+      console.log('🔒 Acceso denegado');
       res.status(403).json({
         success: false,
         message: '🚫 Acceso denegado',

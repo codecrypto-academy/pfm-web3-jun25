@@ -51,19 +51,19 @@ router.post('/verify-cert', (req, res): void => {
   }
 });
 
-// Ruta para obtener roles disponibles
+// Ruta para obtener certificados disponibles
 router.get('/roles', (req, res): void => {
   try {
-    const roles = certificateService.getAvailableRoles();
+    const certificates = certificateService.getAvailableCertificates();
     res.json({
       success: true,
-      message: '📋 Roles disponibles',
-      roles
+      message: '📋 Certificados disponibles',
+      certificates
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: '❌ Error obteniendo roles',
+      message: '❌ Error obteniendo certificados',
       error: error instanceof Error ? error.message : 'Error desconocido'
     });
   }

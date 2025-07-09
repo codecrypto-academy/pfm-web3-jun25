@@ -35,21 +35,23 @@ Esta API implementa un sistema de seguridad robusto basado en **certificados X.5
 
 Los certificados se encuentran en tu red Hyperledger Fabric:
 
+> **⚠️ Importante**: Al usar certificados en headers HTTP, es necesario remover los saltos de línea usando `tr -d '\n'` para que funcionen correctamente.
+
 ```bash
 # Certificado del administrador
-cat fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem
+cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem
 
 # Certificado del usuario regular
-cat fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/User1@org1.example.com/msp/signcerts/cert.pem
+cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/User1@org1.example.com/msp/signcerts/cert.pem
 ```
 
 ### 2. **Hacer Peticiones Autenticadas**
 
 ```bash
 # Ejemplo con curl
-curl -X POST http://localhost:5551/supply-chain/producer/create-producer \
+curl -v -X POST http://localhost:5551/supply-chain/producer/create-producer \
   -H "Content-Type: application/json" \
-  -H "x-client-certificate: $(cat fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem)" \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem | tr -d '\n')" \
   -d '{
     "signer": "0x123...",
     "message": "Create producer",
@@ -96,20 +98,20 @@ console.log(response.data);
 
 ### 1. **Verificar Certificado**
 ```bash
-curl -X POST http://localhost:5551/supply-chain/auth/verify-cert \
-  -H "x-client-certificate: $(cat fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem)"
+curl -v -X POST http://localhost:5551/supply-chain/auth/verify-cert \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem | tr -d '\n')"
 ```
 
 ### 2. **Probar Autenticación**
 ```bash
-curl -X POST http://localhost:5551/supply-chain/auth/test-auth \
-  -H "x-client-certificate: $(cat fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem)"
+curl -v -X POST http://localhost:5551/supply-chain/auth/test-auth \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem | tr -d '\n')"
 ```
 
 ### 3. **Acceso Solo para Administradores**
 ```bash
-curl -X GET http://localhost:5551/supply-chain/auth/admin-only \
-  -H "x-client-certificate: $(cat fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem)"
+curl -v -X GET http://localhost:5551/supply-chain/auth/admin-only \
+  -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem | tr -d '\n')"
 ```
 
 ## 🛡️ Endpoints Protegidos
