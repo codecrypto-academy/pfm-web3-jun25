@@ -21,8 +21,6 @@ Hay que dar con la forma de que al consultar la fecha la cadena coincida en año
 
 #### Product: `product:${factoryWallet}:${producerWallet}` 
 
-- Podemos consultar los
-
 
 #### Distributor
 
@@ -32,15 +30,13 @@ Hay que dar con la forma de que al consultar la fecha la cadena coincida en año
 
 
 ### Comprobación de la API Auth con curl: 
+
 ```bash
 curl -v -X POST \
   http://localhost:5551/supply-chain/auth/test-auth \
   -H "x-client-certificate: $(cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/ca/ca.org1.example.com-cert.pem | tr -d '\n')"
 ```
 
-
-
-cat ./fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/ca/ca.org1.example.com-cert.pem
 
 ```bash
 curl -X POST http://localhost:5551/supply-chain/admin/get-all-admins \
@@ -64,5 +60,11 @@ curl -v -X POST http://localhost:5551/supply-chain/admin/get-all-admins \
   }'
 
 ```
-  
+
+Código para ejecutar la creación del chaincode id sin levantar contenedores: 
+
+```bash
+./network.sh deployCCAAS -ccn basic -ccp ../asset-transfer-basic/chaincode-javascript/ -ccl javascript
+```
+
 
